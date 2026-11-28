@@ -253,6 +253,7 @@
     <label><input type="checkbox" data-layer-toggle="log" checked> Logs / Syslog</label>
     <label><input type="checkbox" data-layer-toggle="sec" checked> AI / Security</label>
     <label><input type="checkbox" data-layer-toggle="lbl" checked> Link Labels</label>
+    <label title="Animated packets on healthy SASE IPsec tunnels"><input type="checkbox" data-flow-toggle checked> Traffic Flow</label>
   </div>
   <div class="toolbar">
     <button data-refresh title="Refresh now">↻ Refresh</button>
@@ -283,8 +284,7 @@
         <line data-link="sc-aws-hk" x1="460" y1="580" x2="650" y2="560" stroke="var(--sc)" stroke-width="3"/>
         <line data-link="sc-aws-sg" x1="480" y1="400" x2="650" y2="480" stroke="var(--sc)" stroke-width="3"/>
         <line x1="290" y1="240" x2="284" y2="226" stroke="var(--lan)" stroke-width="2.4"/>
-        <line data-link="rn-azure-hk" x1="1250" y1="300" x2="1120" y2="500" stroke="var(--rn)" stroke-width="3"/>
-        <line data-link="rn-azure-cn" x1="1250" y1="360" x2="1120" y2="560" stroke="var(--rn)" stroke-width="3"/>
+        <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="530" stroke="var(--rn)" stroke-width="3"/>
         <line data-link="rn-alibaba" x1="1250" y1="830" x2="1120" y2="640" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
         <line x1="290" y1="670" x2="290" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
       </g>
@@ -312,8 +312,7 @@
       <g class="wlabel" data-layer="data">
         <g transform="translate(555,600)"><rect x="-82" y="-12" width="164" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65533</text></g>
         <g transform="translate(570,366)"><rect x="-72" y="-12" width="144" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65534</text></g>
-        <g transform="translate(1150,335)"><rect x="-66" y="-12" width="132" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Azure-HK</text></g>
-        <g transform="translate(1185,535)"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Azure-CN</text></g>
+        <g transform="translate(1195,520)"><rect x="-70" y="-12" width="140" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
         <g transform="translate(1185,760)"><rect x="-70" y="-12" width="140" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
         <g transform="translate(360,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
@@ -360,7 +359,7 @@
       <div class="hub-net">
         <div><b>PoP</b> Tokyo ap-northeast-1 · <b>Service IP</b> 198.51.100.10 · <b>Infra LB</b> 192.168.255.6</div>
         <div><b>SC BGP</b> 10.101.234.1 / .11 · <b>RN BGP</b> 192.168.255.1 ·
-          <span class="pill" style="border-color:var(--sc);color:var(--sc)">SC ×2</span><span class="pill" style="border-color:var(--rn);color:var(--rn)">RN ×3</span><span class="pill" style="border-color:var(--gp);color:var(--gp)">GP ×2</span></div>
+          <span class="pill" style="border-color:var(--sc);color:var(--sc)">SC ×2</span><span class="pill" style="border-color:var(--rn);color:var(--rn)">RN ×2</span><span class="pill" style="border-color:var(--gp);color:var(--gp)">GP ×2</span></div>
       </div>
     </div>
 
@@ -397,13 +396,13 @@
     </div>
 
     <div class="node" style="left:1250px;top:110px;width:400px;height:300px" data-id="gpgw">
-      <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">sase-external-gw <span class="tag" style="background:var(--rn)">RN×2 + GP</span></h3>
-      <div class="sub">Azure Shanghai · PA-VM VM-300 · PAN-OS <b>11.2.7-h17</b></div>
+      <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">sase-external-gw <span class="tag" style="background:var(--rn)">RN + GP</span></h3>
+      <div class="sub">Azure Shanghai · PA-VM VM-300 · PAN-OS <b>12.2.4-h3</b></div>
       <div class="kv"><b>Dual VR</b>: default-vr + corp-vr</div>
       <div class="kv"><b>e1/1</b> untrust 10.1.1.50 · <b>e1/2</b> trust 10.1.2.50</div>
       <div class="kv"><b>e1/3</b> corp-outside 10.1.20.4 (corp-vr)</div>
-      <div class="kv"><b>tunnel.2</b> → Prisma RN Azure-HK 192.168.99.1</div>
-      <div class="kv"><b>tunnel.10</b> → Prisma RN Azure-CN 192.168.66.1</div>
+      <div class="kv"><b>tunnel.10</b> → Prisma RN To-AzureChina · 198.51.100.10</div>
+      <div class="kv">BGP 192.168.66.1 ⇄ 192.168.255.1 (AS65531) · <b>single IPsec tunnel to SASE</b></div>
       <div class="kv"><b>tunnel.8</b> GP gateway 10.230.188.1/24 (corp-vr)</div>
     </div>
 
@@ -469,6 +468,7 @@
     <div class="row"><span class="swatch" style="border-color:var(--gp)"></span> GlobalProtect</div>
     <div class="row"><span class="swatch" style="border-color:var(--log);border-top-style:dashed"></span> Syslog / Logging</div>
     <div class="row"><span class="swatch" style="border-color:var(--ai2);border-top-style:dashed"></span> Agent-traced path</div>
+    <div class="row"><span class="leddot" style="background:#fff;box-shadow:0 0 6px 2px var(--sc)"></span> Moving packets = tunnel up, live traffic (density ∝ firewall throughput)</div>
     </div>
   </div>
   <div class="hint">Scroll to zoom · Drag to pan · Click a node for details &amp; live status</div>
@@ -529,10 +529,10 @@ const DETAILS = {
     <h4>Service Connections (SC ×2)</h4><ul>
       <li><b>TO-AWS-HongKong</b> → tunnel Tunnel-To-AWS-HK · peer <code>6.6.6.6</code> AS65533 · Prisma local <code>10.101.234.1</code></li>
       <li><b>TO-AWS-Singapore</b> → tunnel Tunnel-To-AWS-SG · peer <code>5.5.5.5</code> AS65535 · Prisma local <code>10.101.234.11</code></li></ul>
-    <h4>Remote Networks (RN ×3)</h4><ul>
-      <li><b>To-AzureChina</b> · IpsecTunnel-To-AzureChina · BGP local <code>192.168.255.1</code> / peer <code>192.168.66.1</code> AS65531</li>
-      <li><b>To-AzureHongKong</b> · IpsecTunnel-To-AzureHongKong · BGP local <code>192.168.255.1</code> / peer <code>192.168.99.1</code> AS65532</li>
-      <li><b>To-AlibabaChina</b> · IpsecTunnel-To-AliababCN · <b>static only, no BGP</b> · subnets <code>10.199.0.0/16</code> + <code>10.230.199.0/24</code></li></ul>
+    <h4>Remote Networks in this topology (RN ×2)</h4><ul>
+      <li><b>To-AzureChina</b> · IpsecTunnel-To-AzureChina ⇄ sase-external-gw <b>tunnel.10</b> · BGP local <code>192.168.255.1</code> / peer <code>192.168.66.1</code> AS65531</li>
+      <li><b>To-AlibabaChina</b> · IpsecTunnel-To-AliababCN · <b>static only, no BGP</b> · subnets <code>10.199.0.0/16</code> + <code>10.230.199.0/24</code></li>
+      <li class="note">Also configured on SASE but not shown in this topology: To-AzureHongKong, To-HK-AIRSFW</li></ul>
     <h4>Backbone Routing Policy</h4><ul>
       <li>asymmetric-routing-only · withdraw_static_route <b>true</b> · accept_route_over_SC <b>false</b></li></ul>`},
   scvm:{title:"scvm-aws (PAVM100-PrismaSC-HK)",role:"AWS Hong Kong · Prisma Access Service Connection termination firewall",html:`
@@ -576,9 +576,9 @@ const DETAILS = {
     <li>Known subnets <code>172.172.200.0/24</code> · <code>172.172.201.0/24</code></li>
     <li>Via scvm-aws-hk <b>e1/2 inside</b> (172.172.101.100, next hop 172.172.101.1)</li>
     <li>Reaches branches and mobile users over the SC through the Prisma Access backbone</li></ul>`},
-  gpgw:{title:"sase-external-gw (PAVM300-Branch-GPGW-SH)",role:"Azure Shanghai · dual VR · Prisma RN ×2 + GlobalProtect gateway",html:`
+  gpgw:{title:"sase-external-gw (PAVM300-Branch-GPGW-SH)",role:"Azure Shanghai · dual VR · Prisma RN (single IPsec tunnel) + GlobalProtect gateway",html:`
     <h4>Platform</h4><ul>
-      <li>PA-VM VM-300 · PAN-OS <code>11.2.7-h17</code> · SN <device-serial> · Mgmt <code>10.1.0.50</code></li>
+      <li>PA-VM VM-300 · PAN-OS <code>12.2.4-h3</code> · SN 7957000944838 · Mgmt <code>10.1.0.50</code></li>
       <li>Virtual routers: <b>default-vr</b> + <b>corp-vr</b></li></ul>
     <h4>Interfaces / Zones</h4><ul>
       <li><b>e1/1</b> untrust/default <code>10.1.1.50/24</code></li>
@@ -586,13 +586,14 @@ const DETAILS = {
       <li><b>e1/3</b> corp-outside/corp-vr <code>10.1.20.4/24</code></li></ul>
     <h4>Tunnels</h4><ul>
       <li><b>tunnel.8</b> corp-gp (GP termination) <code>10.230.188.1/24</code> · corp-vr</li>
-      <li><b>tunnel.2</b> gpvpn → Prisma RN Azure-HK <code>192.168.99.1/24</code></li>
-      <li><b>tunnel.10 / .11</b> corp-ipsecvpn <code>192.168.66.1/30</code> · <code>192.168.77.1/30</code></li>
-      <li><b>tunnel.110</b> partner-china-sc <code>172.17.2.6/30</code> · <b>tunnel.120</b> partner-global-rn <code>172.17.2.10/30</code></li>
+      <li><b>tunnel.10</b> corp-ipsecvpn <code>192.168.66.1/30</code> · IPsec <b>lab-ipsectunnel-prismaaccess</b> → Prisma <code>198.51.100.10</code> — <b>the only tunnel to the current SASE</b></li>
+      <li><b>tunnel.110</b> partner-china-sc → <code>198.51.100.14</code> · <b>tunnel.120</b> partner-global-rn → <code>198.51.100.15</code> — other environment, not part of this SASE (inactive)</li>
+      <li>Not bound to any IPsec tunnel / no traffic: tunnel.2 gpvpn <code>192.168.99.1/24</code> · tunnel.11 <code>192.168.77.1/30</code></li>
       <li>Others: tunnel.1 ipsecvpn · tunnel.3 tenant2-prisma-jp · tunnel.20 corp-prismachina · tunnel.22 tenant3-prismaaccess</li></ul>
     <h4>Routing Protocols</h4><ul>
-      <li>BGP: default-vr learns via <code>172.17.2.5</code>; corp-vr learns via <code>192.168.255.1</code> (over tunnel.10)</li>
-      <li>As Prisma RN: Azure-CN (AS65531/tunnel.10) + Azure-HK (AS65532/tunnel.2)</li></ul>`},
+      <li>BGP (current SASE): corp-vr peer <code>192.168.255.1</code> AS65534 over tunnel.10 — Established</li>
+      <li>default-vr peers china-sc <code>172.17.2.5</code> / global-rn <code>172.17.2.9</code> belong to the other environment (Connect, not a fault)</li>
+      <li>As Prisma RN: To-AzureChina (AS65531 / tunnel.10) — single RN</li></ul>`},
   aivm:{title:"aivm-alibaba (AI-SECVM-Branch-Alibaba-CN)",role:"Alibaba China · AI Runtime Security · RN (static) + GP + AI-Apps",html:`
     <h4>Platform</h4><ul>
       <li>Alibaba KVM · AI-Runtime-Security T2-16GB · PAN-OS <code>11.2.10-h9</code></li>
@@ -748,8 +749,9 @@ fit();
 let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fit,120);});
 </script>
 <script src="auth-guard.js?v=1"></script>
-<script src="topo-live.js?v=19"></script>
+<script src="topo-live.js?v=20"></script>
+<script src="topo-flow.js?v=21"></script>
 <script src="agent-chat.js?v=19"></script>
-<script src="agent-insights.js?v=19"></script>
+<script src="agent-insights.js?v=20"></script>
 </body>
 </html>

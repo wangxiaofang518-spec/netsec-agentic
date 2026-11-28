@@ -15,10 +15,10 @@
 
   // 节点 id → 该节点关联的链路 id（用于把链路状态汇总进节点灯）
   var NODE_LINKS = {
-    gpgw: ['rn-azure-hk', 'rn-azure-cn', 'gp-sh', 'syslog-gpgw'],
+    gpgw: ['rn-azure-cn', 'gp-sh', 'syslog-gpgw'],
     scvm: ['sc-aws-hk', 'syslog-scvm'],
     aivm: ['rn-alibaba', 'gp-jp', 'syslog-aivm'],
-    prisma: ['sc-aws-hk', 'sc-aws-sg', 'rn-azure-hk', 'rn-azure-cn', 'rn-alibaba']
+    prisma: ['sc-aws-hk', 'sc-aws-sg', 'rn-azure-cn', 'rn-alibaba']
   };
 
   // 静态节点（无实时数据源）：直接标蓝灰静态灯
@@ -150,6 +150,7 @@
     }
     if (nd.bgp && nd.bgp.length) {
       rows.push('<div style="margin-top:4px">BGP: ' + nd.bgp.map(function (b) {
+        if (b.scope === 'other') return '<span style="color:var(--muted)">' + esc(b.peer) + '(' + esc(b.state) + ', not this SASE)</span>';
         var c = b.state === 'established' ? 'var(--up)' : 'var(--warn)';
         return '<span style="color:' + c + '">' + esc(b.peer) + '(' + esc(b.state) + ')</span>';
       }).join(' · ') + '</div>');

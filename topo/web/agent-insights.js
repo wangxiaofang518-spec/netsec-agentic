@@ -16,8 +16,7 @@
     'gp-sh': 'GP users (sase-external-gw)', 'gp-jp': 'GP users (aivm)'
   };
   var LINK = {
-    'rn-azure-hk': { label: 'Remote Network Azure-HK (sase-external-gw ⇄ Prisma)', node: 'gpgw' },
-    'rn-azure-cn': { label: 'Remote Network Azure-CN (sase-external-gw ⇄ Prisma)', node: 'gpgw' },
+    'rn-azure-cn': { label: 'Remote Network To-AzureChina (sase-external-gw tunnel.10 ⇄ Prisma)', node: 'gpgw' },
     'rn-alibaba': { label: 'Remote Network Alibaba (aivm-alibaba ⇄ Prisma)', node: 'aivm' },
     'sc-aws-hk': { label: 'Service Connection HK (scvm-aws-hk ⇄ Prisma)', node: 'scvm' },
     'sc-aws-sg': { label: 'Service Connection SG (scvm-aws-sg ⇄ Prisma)', node: 'aws-sg' },
@@ -108,7 +107,7 @@
         detail: 'Memory utilization above ' + (n.mem >= 95 ? 95 : 85) + '%.',
         ask: 'Memory on ' + nm + ' is at ' + n.mem + '%. Investigate the cause and whether action is needed.' });
       if (n.bgp && n.bgp.length) {
-        var bad = n.bgp.filter(function (b) { return String(b.state || '').toLowerCase() !== 'established'; });
+        var bad = n.bgp.filter(function (b) { return b.scope !== 'other' && String(b.state || '').toLowerCase() !== 'established'; });
         if (bad.length) f.push({ sev: 'warning', node: id,
           title: bad.length + ' BGP peer' + (bad.length > 1 ? 's' : '') + ' not established on ' + nm,
           detail: bad.map(function (b) { return '<code>' + esc(b.peer) + '</code> → ' + esc(b.state); }).join('<br>'),

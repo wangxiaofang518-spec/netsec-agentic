@@ -62,6 +62,7 @@ FILES=(
   "topo/web/agent-chat.js:/opt/topo/web/agent-chat.js"
   "topo/web/agent-insights.js:/opt/topo/web/agent-insights.js"
   "topo/web/topo-live.js:/opt/topo/web/topo-live.js"
+  "topo/web/topo-flow.js:/opt/topo/web/topo-flow.js"
   "topo/web/login.html:/opt/topo/web/login.html"
   "topo/web/auth-guard.js:/opt/topo/web/auth-guard.js"
   "topo/collector/app.py:/opt/topo/collector/app.py"

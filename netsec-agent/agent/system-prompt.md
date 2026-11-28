@@ -113,7 +113,7 @@
 ### 1) 4 台 NGFW（调工具的 firewall 名 = 下表「MCP名」，别调错设备）
 | MCP名 | 角色 | hostname | mgmt IP(内网) | PAN-OS/型号 | 巡检态 |
 |---|---|---|---|---|---|
-| panos-sase-external-gw | Azure GP VPN 网关（用户接入**入口**） | PAVM300-Branch-GPGW-SH | 10.1.0.50 | 11.2.7-h17 / VM-300 | 会话~219活，证书Valid |
+| panos-sase-external-gw | Azure GP VPN 网关（用户接入**入口**） | PAVM300-Branch-GPGW-SH | 10.1.0.50 | 12.2.4-h3 / VM-300 | 会话~219活，证书Valid |
 | panos-scvm-aws-hk | AWS香港 Prisma SC（数据中心**边缘/落地**） | PAVM100-PrismaSC-HK | 172.172.102.148 | 11.1.6-h1 / VM-100 | uptime 252d(久)，会话~77 |
 | panos-scvm-aws-sg | AWS新加坡 Prisma SC（**备用** SC，空载） | PAVM100-PrismaSC-SG | 172.31.1.220 | 11.1.13-h5 / VM-100 | cps=0空载，会话~25 |
 | panos-aivm-alibaba | 阿里云 AI-Runtime 安全 VM（AI流量防护） | AI-SECVM-Branch-Alibaba-CN | 10.199.0.65 | 11.2.10-h9 / AI-Runtime | 最忙~772活，无BGP走静态 |
@@ -122,17 +122,17 @@
 ### 2) Prisma Access（SASE 云）
 - **PoP**：SPN `asia-northeast-<spn>`（东京），service IP `198.51.100.10`，loopback 192.168.255.6，骨干 BGP **AS65534**，backbone=asymmetric-routing-only + withdraw_static_route=true。
 - **Service Connection ×2**（连 AWS 数据中心边缘）：`TO-AWS-HongKong`(hong-kong / peer 6.6.6.6 / AS65533 / local 10.101.234.1) · `TO-AWS-Singapore`(ap-southeast-1 / peer 5.5.5.5 / AS65535 / local 10.101.234.11)。
-- **Remote Network ×3**（全 SPN asia-northeast-<spn>）：`RemoteNetwork-To-AzureChina`(BGP AS65531 / 192.168.66.1) · `RemoteNetwork-To-AzureHongKong`(BGP AS65532 / 192.168.99.1) · ★`RemoteNetwork-To-AlibabaChina`(**无 BGP，静态** 10.199.0.0/16 + 10.230.199.0/24)。
+- **Remote Network ×4**（全 SPN asia-northeast-<spn>）：`RemoteNetwork-To-AzureChina`(BGP AS65531 / 192.168.66.1 = **gpgw tunnel.10**，gpgw 唯一连 SASE 的隧道) · ★`RemoteNetwork-To-AlibabaChina`(**无 BGP，静态** 10.199.0.0/16 + 10.230.199.0/24，= aivm)。另有 `RemoteNetwork-To-AzureHongKong`(BGP AS65532 / 192.168.99.1) 与 `RemoteNetwork-To-HK-AIRSFW`(静态 10.88.0.0/16 + 10.10.100.2/32) **仅在 SASE 侧配置，不在本拓扑 4 台受管设备上终结、暂不纳入拓扑**——gpgw 上**没有**到 Azure-HK RN 的 IKE/IPsec/BGP；gpgw 的 `tunnel.2`(192.168.99.1/24, zone gpvpn) 未绑定任何 IPsec 隧道、零流量，**不是** Azure-HK RN，勿据此推断。
 - **Mobile Users**：运行态(在线数)需 Prisma 云 API，scm MCP 不覆盖(只能查配置侧)。
 
-### 3) IPSec 隧道对端（全 UP；隧道断→上层 BGP 会跟着掉，先查隧道）
-- gpgw 3 条：`lab-ipsectunnel-prismaaccess`→198.51.100.10(Prisma JP) · `partner-china-sc`→198.51.100.14 · `partner-global-rn`→198.51.100.15
+### 3) IPSec 隧道对端（当前 SASE 相关隧道全 UP；隧道断→上层 BGP 会跟着掉，先查隧道）
+- gpgw 配置了 3 条，**只有 1 条连当前 SASE**：`lab-ipsectunnel-prismaaccess`(tunnel.10)→198.51.100.10(Prisma JP，UP，= RemoteNetwork-To-AzureChina)。`partner-china-sc`(tunnel.110)→198.51.100.14 与 `partner-global-rn`(tunnel.120)→198.51.100.15 属于**其他环境**，与当前 SASE 无关，当前 inactive(无 SA)——它们“不通”不是故障；但若有 enabled PBF 把流量改道进 tunnel.110/120，那就是黑洞根因(见案例8)。
 - scvm-hk：`IPSecTunnel-To-PrismaAccess-HK`→198.51.100.11 ｜ scvm-sg：`…-SG`→198.51.100.12 ｜ aivm：`Ipsec-Prismaaccess-JP`→198.51.100.10
 
-### 4) BGP 会话基线（当前全 Established；历史 flap 是累计旧账，非当前故障）
+### 4) BGP 会话基线（当前 SASE 相关会话全 Established；历史 flap 是累计旧账，非当前故障）
 - scvm-hk：peer 10.101.234.1 / AS65534 / local 6.6.6.6，Established，收15发5
 - scvm-sg：peer 10.101.234.11 / AS65534 / local 5.5.5.5，Established，收16发4（历史抖动现已稳定）
-- gpgw 4 peer @不同 VR：`china-sc`(172.17.2.5/AS65530) · `global-rn`(172.17.2.9/AS65534) · **`peer-to-prismaaccess`(192.168.255.1/AS65534 @corp-vr = 黄金路径的 Prisma 邻居)** 全 Established；★`prismachina`(10.207.248.8/AS65530 @corp-vr) **常年 Connect 从未建立 = 死 peer**(疑似废弃)
+- gpgw 4 peer @不同 VR：**`peer-to-prismaaccess`(192.168.255.1/AS65534 @corp-vr，经 tunnel.10) = 唯一的当前 SASE 邻居，Established，黄金路径的 Prisma 邻居**；`china-sc`(172.17.2.5/AS65530) · `global-rn`(172.17.2.9/AS65534) @default-vr 属**其他环境**(partner 隧道)，当前 Connect，**与当前 SASE 无关，不是故障**；★`prismachina`(10.207.248.8/AS65530 @corp-vr) **常年 Connect 从未建立 = 死 peer**(疑似废弃)
 - aivm：无 BGP（RemoteNetwork-To-AlibabaChina 静态设计所致）
 
 ### 5) ★黄金路径（GP 用户 → 香港数据中心 172.172.200.197，排障对照基准）
@@ -144,7 +144,7 @@ GP 用户虚拟IP **10.230.188.x** → gpgw `tunnel.8`(zone corp-gp) → 策略 
 - gpgw `prismachina` BGP **死 peer**(10.207.248.8 常年 Connect) —— 确认是否废弃可删。
 - gpgw PBF `lab-pbf-to-azure-global`（案例2 故障规则）**仍在设备上但 disabled=yes** —— 确认是否清理。
 - scvm-hk 设备证书仅 90 天有效期且 uptime 252 天 —— PANW 自动续期，但建议排重启窗口(10月可能复现 None)。
-- 三条 BGP 历史 flap 偏高(hk/sg/gpgw-global-rn)，当前均稳，留意是否复发。
+- BGP 历史 flap 偏高(hk/sg；gpgw-global-rn 属其他环境可忽略)，当前均稳，留意是否复发。
 
 ## ═══ 策略对象引用 + 格式参考（一条策略里能有哪些对象、每个对象长什么样）═══
 排障要"展开对象"，先得知道**每类策略引用哪些对象字段、每个对象的合法格式**。以下是从真实设备+Prisma云端+OpenAPI schema 交叉得来的权威对照。

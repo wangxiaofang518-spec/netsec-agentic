@@ -45,8 +45,12 @@ DEVICES = {
         "key_env": "PANOS_API_KEY_SASE_EXTERNAL_GW",
         "key_env_legacy": "PANOS_API_KEY_GPGW_AZURE",   # 原名 gpgw-azure(2026-11-20 重命名)，旧 env 名仍兼容
         "has_gp": True,
-        # 该设备到 Prisma 的隧道对应哪些前端 link（gpgw 双 RN 共用同一条到 Prisma 的物理可达性）
-        "prisma_links": ["rn-azure-hk", "rn-azure-cn"],
+        # gpgw 到当前 SASE 只有 1 条 IPsec：tunnel.10 lab-ipsectunnel-prismaaccess → 198.51.100.10
+        # (= RemoteNetwork-To-AzureChina, BGP 192.168.66.1⇄192.168.255.1)。2026-11-28 两端核实。
+        # partner-china-sc / partner-global-rn 隧道及其 BGP 属其他环境，不计入本拓扑。
+        "prisma_links": ["rn-azure-cn"],
+        "prisma_remotes": ["198.51.100.10"],
+        "prisma_bgp_peers": ["192.168.255.1"],
         "gp_link": "gp-sh",
         "syslog_link": "syslog-gpgw",
         # ES device_hostname 匹配子串（已实测生效）
@@ -83,7 +87,7 @@ DEVICES = {
 }
 
 # Prisma 侧 BGP 对端地址（从各设备自己的 bgp 表看到的 peer-address 即 Prisma 的地址）
-PRISMA_BGP_PEERS = {"10.101.234.1", "10.101.234.11", "192.168.255.1", "192.168.66.1", "192.168.99.1"}
+PRISMA_BGP_PEERS = {"10.101.234.1", "10.101.234.11", "192.168.255.1"}
 
 _LOCK = threading.Lock()
 
@@ -241,8 +245,16 @@ def poll_device(nid, cfg):
     # ---- 由隧道/BGP 推导该设备关联的前端链路状态 ----
     # 到 Prisma 的可达性：有任一 IPSec 隧道 OR 有到 Prisma peer 的 established BGP
     has_tunnel = len(tunnels) > 0
-    bgp_to_prisma_up = any(p["state"] == "established" and p.get("addr") in PRISMA_BGP_PEERS for p in peers)
-    prisma_up = has_tunnel or bgp_to_prisma_up
+    # 只认"连当前 SASE"的隧道/BGP 邻居（设备可选配置 prisma_remotes / prisma_bgp_peers）
+    remotes = set(cfg.get("prisma_remotes") or [])
+    allowed_peers = set(cfg.get("prisma_bgp_peers") or PRISMA_BGP_PEERS)
+    if cfg.get("prisma_bgp_peers"):
+        for p in peers:
+            if p.get("addr") not in allowed_peers:
+                p["scope"] = "other"
+    prisma_tunnels = [t for t in tunnels if not remotes or (t.get("remote") or "").split(":")[0] in remotes]
+    bgp_to_prisma_up = any(p["state"] == "established" and p.get("addr") in allowed_peers for p in peers)
+    prisma_up = len(prisma_tunnels) > 0 or bgp_to_prisma_up
     for lid in cfg.get("prisma_links", []):
         st = {"tunnel": "up" if prisma_up else "down"}
         if cfg.get("prisma_static"):
@@ -359,12 +371,12 @@ def build_snapshot():
                     nodes[nid]["status"] = "warn"
                     break
 
-    # Prisma 节点：由 4 台 NGFW（2 SC + gpgw 双 RN + aivm RN）到它的隧道/BGP + SLS 到达综合推断
-    prisma_link_ids = ("sc-aws-hk", "sc-aws-sg", "rn-azure-hk", "rn-azure-cn", "rn-alibaba")
+    # Prisma 节点：由 4 台 NGFW（2 SC + gpgw 单 RN + aivm RN）到它的隧道/BGP + SLS 到达综合推断
+    prisma_link_ids = ("sc-aws-hk", "sc-aws-sg", "rn-azure-cn", "rn-alibaba")
     up_tuns = [lid for lid in prisma_link_ids if links.get(lid, {}).get("tunnel") == "up"]
     sls = es_sls_count(15)
     prisma = {"status": "inferred",
-              "note": "Inferred status (no cloud-side credentials on the server): derived from the tunnels/BGP of the 4 NGFWs to Prisma (HK + SG service connections, sase-external-gw dual RN, aivm RN) plus SLS log arrival.",
+              "note": "Inferred status (no cloud-side credentials on the server): derived from the tunnels/BGP of the 4 NGFWs to Prisma (HK + SG service connections, sase-external-gw RN To-AzureChina, aivm RN) plus SLS log arrival.",
               "sls_logs_15m": sls}
     total_prisma_links = len(prisma_link_ids)
     if len(up_tuns) == 0:
@@ -380,7 +392,7 @@ def build_snapshot():
         nodes.setdefault(sid, {"status": "static"})
 
     # 补全前端期望的 link 键（未探测到的置 unknown）
-    for lid in ("sc-aws-hk", "sc-aws-sg", "rn-azure-hk", "rn-azure-cn", "rn-alibaba",
+    for lid in ("sc-aws-hk", "sc-aws-sg", "rn-azure-cn", "rn-alibaba",
                 "gp-sh", "gp-jp", "syslog-gpgw", "syslog-scvm", "syslog-aivm", "syslog-prisma"):
         links.setdefault(lid, {"tunnel": "unknown"})
     # syslog 链路：设备 up 即视为在发日志（粗略）
