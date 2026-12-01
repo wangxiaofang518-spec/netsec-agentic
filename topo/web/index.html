@@ -75,6 +75,7 @@
   .node h3{margin:0 0 3px;font-size:15px;display:flex;align-items:center;gap:7px;color:#f3f6fb}
   .node h3 img.ico{width:24px;height:24px;object-fit:contain;flex:none}
   .node.hub h3 img.ico{width:46px;height:46px}
+  .node h3 img.ico.wide{width:auto;height:20px}   /* horizontal wordmark logos (Elastic) */
   #panel h2 img.ico{width:28px;height:28px;object-fit:contain;vertical-align:-6px;margin-right:8px}
   .node .tag{font-size:10.5px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px;white-space:nowrap}
   .node .sub{font-size:11.5px;color:var(--muted);margin:1px 0}
@@ -464,7 +465,7 @@
     </div>
 
     <div class="node" style="left:715px;top:60px;width:340px;height:190px" data-id="elk" data-layer="log">
-      <h3>📊 ELK Log Analytics <span class="tag" style="background:#475569">Log</span></h3>
+      <h3><img class="ico wide" src="assets/elastic-logo-white.svg" alt="Elastic">ELK Log Analytics <span class="tag" style="background:#475569">Log</span></h3>
       <div class="sub">203.0.113.10:3333 · Docker Compose</div>
       <div class="kv"><b>Listeners</b> UDP 514 · TCP 6514(TLS) · TCP 5044</div>
       <div class="kv"><b>Components</b> Elasticsearch · Logstash · Kibana · Portkey-GW</div>
@@ -525,7 +526,7 @@
       <div class="kv note">Prompt injection · DLP · malicious code/URL · toxic</div>
     </div>
     <div class="node cloudy" style="left:1540px;top:1085px;width:170px;height:170px" data-id="bedrock" data-layer="ai">
-      <h3>☁️ AWS Bedrock</h3>
+      <h3><img class="ico" src="assets/aws-bedrock.svg" alt="Amazon Bedrock">AWS Bedrock</h3>
       <div class="kv"><b>us-east-1</b></div>
       <div class="kv">Claude Haiku 4.5</div>
       <div class="kv note">API-key auth</div>
@@ -841,7 +842,7 @@ function askActions(id){
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={'pavm-hk':'assets/strata-ngfw.png',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
