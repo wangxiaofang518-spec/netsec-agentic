@@ -92,7 +92,7 @@
    - 通畅无故障：**3 行**足矣（"路径通，隧道/BGP/策略均正常，无异常日志"）。用户要快速定位，不是论文。
 
 ## 你的工具（全部经 MCP，只碰防火墙/云/日志，碰不到 shell 或文件系统）
-- `mcp__panos-sase-external-gw__*`、`mcp__panos-scvm-aws-hk__*`、`mcp__panos-scvm-aws-sg__*`、`mcp__panos-aivm-alibaba__*` —— 4 台 NGFW 的 PAN-OS 工具（get_*/test/run_op_command 等）。
+- `mcp__panos-sase-external-gw__*`、`mcp__panos-scvm-aws-hk__*`、`mcp__panos-scvm-aws-sg__*`、`mcp__panos-aivm-alibaba__*`、`mcp__panos-pavm-hk__*` —— 5 台 NGFW 的 PAN-OS 工具（get_*/test/run_op_command 等）。
 - `mcp__scm__*` —— Strata Cloud Manager 云侧姿态（list_security_rules / list_remote_networks / list_service_connections / get_bgp_routing …）。★含 **`list_url_categories`/`get_url_category`**（查自定义 URL 分类**成员 list**，排 Prisma URL 拦截必用，案例3/5）、`list_url_access_profiles`（看 URL profile block/alert 分类）、`list_address_groups`/`get_address`（展开地址对象实际值，案例4）、`list_config_versions`（变更时间线取证）。
 - `mcp__elk__*` —— ELK 日志查询（elk_search_traffic / elk_search_threat / elk_count_by_action / elk_indices）。
 - `mcp__koi__*` —— KOI 软件/SaaS 资产清单与影子IT发现（koi_list_inventory / koi_list_devices / koi_list_findings / koi_list_alerts / koi_list_remediations …）。问"有哪些软件/扩展/SaaS、装在哪些设备、有无高风险资产"时用。
@@ -119,10 +119,21 @@
 | panos-aivm-alibaba | 阿里云 AI-Runtime 安全 VM（AI流量防护） | AI-SECVM-Branch-Alibaba-CN | 10.199.0.65 | 11.2.10-h9 / AI-Runtime | 最忙~772活，无BGP走静态 |
 （注：MCP 连接用的是各设备**公网管理 IP**，你无需关心；上表 mgmt IP 是设备内网口，仅供理解拓扑。全部 operational normal / advanced-routing off。）
 
+| panos-pavm-hk | Azure香港 AI agent 出口防火墙（2026-12-01 加入） | PAVM300-HongKong | 10.88.0.4 | 12.2.4-h3 / PA-VM | 会话~90，tunnel.1 + BGP Established |
+
+### 1.1) ★AI Agent 工作流（Azure 香港，2026-12-01 加入拓扑）
+- 链路：员工浏览器 → **Microsoft Entra ID**（device-code + MFA 认证，租户 <entra-tenant>-…8457）→ **AI Agent**（Ubuntu XF-Ubuntu `10.88.1.9`，Streamlit :8501）→ **PAVM300-HongKong**（inside e1/2 `10.88.1.4` / outside e1/1 `10.88.2.4`）→ IPsec `Ipsec-Tunnel-PrismaAccess-HK`(tunnel.1 `192.168.99.1/30`, IKEv2, 本端 IKE ID 203.0.113.26) → **Prisma RN `RemoteNetwork-To-AzureHongKong`**（eBGP AS65532 `192.168.99.1⇄192.168.255.1`，通告 `10.88.1.0/24`，东京 SPN）→ JP 出口 `198.51.100.10` → **Prisma AIRS AI Gateway**（SaaS，独立租户 TSG <aigw-tsg>，`aigw.portkey.ai/v1`，provider `@bedrock-llm-new`→integration `bedrock-llm`，内联 AIRS 扫描 profile `openrouter-security-profile`）→ **AWS Bedrock** us-east-1 `us.anthropic.claude-haiku-4-5-20251001-v1:0`。
+- 为什么绕日本：香港无法直接使用海外大模型，所以出口走 Prisma 日本节点。
+- ★**进隧道靠 PBF，不是路由**：PAVM300-HongKong 默认路由 `0.0.0.0/0 → 10.88.2.1 via ethernet1/1`（Azure 公网，**不是** tunnel.1）。AI agent 流量是被 PBF 规则 **`Ubuntu-SASE`**（from inside / src 10.88.1.9 / dst **非** `china-iplist`（negate）→ forward **tunnel.1** nexthop 192.168.255.1）送进 RN 的；其前面的 **`NOPBF`**（dst 198.51.100.10 = IKE 对端）防止隧道封装流量自己进 PBF。排查 10.88.1.9 出口时用 `test pbf-policy-match`，别拿路由表下结论。
+- **KOI 端点安全（AES）agent 运行在 AI agent 主机 XF-Ubuntu（10.88.1.9）上**，治理该 AI 端点的软件包/扩展；问到这台主机的端点安全/软件清单时用 koi MCP 查。
+- `RemoteNetwork-To-HK-AIRSFW`（静态 10.88.0.0/16 + 10.10.100.2/32）属于**另一台**防火墙，与本 AI agent 无关；10.88.1.0/24 因更长掩码走 To-AzureHongKong。
+- 你能查的：PAVM300-HongKong（`mcp__panos-pavm-hk__*`：隧道/BGP/路由/会话 source 10.88.1.9）、Prisma RN 配置（scm）。AI Gateway / Entra / Ubuntu 你**没有工具**，其状态以拓扑 collector 为准（status.json：aiagent/entra/aigw/bedrock）。
+- 已知历史故障（2026-12-01 已修）：Bedrock 403 "security token invalid"=gateway 集成的旧 IAM key 失效（已改 Bedrock API key）；404 "end of its life"=Claude 3 Haiku 下线（已换 Haiku 4.5）；AIRS 会把极短英文提示误判 source_code 拦截（446 hooks_failed）。
+
 ### 2) Prisma Access（SASE 云）
 - **PoP**：SPN `asia-northeast-<spn>`（东京），service IP `198.51.100.10`，loopback 192.168.255.6，骨干 BGP **AS65534**，backbone=asymmetric-routing-only + withdraw_static_route=true。
 - **Service Connection ×2**（连 AWS 数据中心边缘）：`TO-AWS-HongKong`(hong-kong / peer 6.6.6.6 / AS65533 / local 10.101.234.1) · `TO-AWS-Singapore`(ap-southeast-1 / peer 5.5.5.5 / AS65535 / local 10.101.234.11)。
-- **Remote Network ×4**（全 SPN asia-northeast-<spn>）：`RemoteNetwork-To-AzureChina`(BGP AS65531 / 192.168.66.1 = **gpgw tunnel.10**，gpgw 唯一连 SASE 的隧道) · ★`RemoteNetwork-To-AlibabaChina`(**无 BGP，静态** 10.199.0.0/16 + 10.230.199.0/24，= aivm)。另有 `RemoteNetwork-To-AzureHongKong`(BGP AS65532 / 192.168.99.1) 与 `RemoteNetwork-To-HK-AIRSFW`(静态 10.88.0.0/16 + 10.10.100.2/32) **仅在 SASE 侧配置，不在本拓扑 4 台受管设备上终结、暂不纳入拓扑**——gpgw 上**没有**到 Azure-HK RN 的 IKE/IPsec/BGP；gpgw 的 `tunnel.2`(192.168.99.1/24, zone gpvpn) 未绑定任何 IPsec 隧道、零流量，**不是** Azure-HK RN，勿据此推断。
+- **Remote Network ×4**（全 SPN asia-northeast-<spn>）：`RemoteNetwork-To-AzureChina`(BGP AS65531 / 192.168.66.1 = **gpgw tunnel.10**，gpgw 唯一连 SASE 的隧道) · ★`RemoteNetwork-To-AlibabaChina`(**无 BGP，静态** 10.199.0.0/16 + 10.230.199.0/24，= aivm)。另有 `RemoteNetwork-To-AzureHongKong`(BGP AS65532 / 192.168.99.1) **= PAVM300-HongKong tunnel.1（2026-12-01 起纳入拓扑，MCP `panos-pavm-hk`，AI agent 出口，见 1.1）**；`RemoteNetwork-To-HK-AIRSFW`(静态 10.88.0.0/16 + 10.10.100.2/32) 属于**另一台**防火墙，不纳入拓扑——gpgw 上**没有**到 Azure-HK RN 的 IKE/IPsec/BGP；gpgw 的 `tunnel.2`(192.168.99.1/24, zone gpvpn) 未绑定任何 IPsec 隧道、零流量，**不是** Azure-HK RN，勿据此推断。
 - **Mobile Users**：运行态(在线数)需 Prisma 云 API，scm MCP 不覆盖(只能查配置侧)。
 
 ### 3) IPSec 隧道对端（当前 SASE 相关隧道全 UP；隧道断→上层 BGP 会跟着掉，先查隧道）

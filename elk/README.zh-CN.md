@@ -74,15 +74,17 @@ elk/
 
 | 索引类型 | ILM 策略 | 保留 | 日均量（优化后） |
 |---|---|---|---|
-| panos-traffic | panos-ilm-30d | 30 天 | ~229 MB（最大头） |
-| panos-threat | panos-ilm-90d | 90 天 | ~50 MB |
-| panos-system | panos-ilm-14d | 14 天 | 过滤后大幅下降 |
-| panos-globalprotect | panos-ilm-30d | 30 天 | ~11 MB |
+| panos-traffic（含 -sls） | panos-ilm-7d | 7 天 | NGFW ~1.1 GB + SLS ~0.3 GB（最大头） |
+| panos-threat（含 -sls） | panos-ilm-7d | 7 天 | ~0.2 GB |
+| panos-system（含 -sls） | panos-ilm-7d | 7 天 | ~60 MB |
+| panos-globalprotect | panos-ilm-7d | 7 天 | ~22 MB |
 | panos-config | panos-ilm-180d | 180 天 | 极小 |
 | panos-hipmatch | panos-ilm-14d | 14 天 | 小 |
-| panos-other | panos-ilm-14d | 14 天 | 极小 |
+| panos-other（含 -sls） | panos-ilm-7d | 7 天 | ~25 MB |
 
-长期稳态磁盘占用约 12–15 G / 40 G。
+2026-12-01 起日增量约 1.7 GB（11-25 起接入 NGFW 直发流量日志），保留期统一降为 7 天：稳态 ES 约 12 GB，磁盘约 85%。所有模板同时设 `number_of_replicas: 0`（单节点 → 集群 green）。
+
+> ILM 按索引**创建时间**计龄，而不是索引名里的日期。先腾出磁盘再考虑加长保留期。
 
 ---
 

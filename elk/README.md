@@ -74,15 +74,17 @@ Daily indices + delete-only ILM (only deletes indices past their age limit, neve
 
 | Index type | ILM policy | Retention | Avg. daily volume (after optimization) |
 |---|---|---|---|
-| panos-traffic | panos-ilm-30d | 30 days | ~229 MB (largest) |
-| panos-threat | panos-ilm-90d | 90 days | ~50 MB |
-| panos-system | panos-ilm-14d | 14 days | Sharply reduced after filtering |
-| panos-globalprotect | panos-ilm-30d | 30 days | ~11 MB |
+| panos-traffic (+ -sls) | panos-ilm-7d | 7 days | ~1.1 GB NGFW + ~0.3 GB SLS (largest) |
+| panos-threat (+ -sls) | panos-ilm-7d | 7 days | ~0.2 GB |
+| panos-system (+ -sls) | panos-ilm-7d | 7 days | ~60 MB |
+| panos-globalprotect | panos-ilm-7d | 7 days | ~22 MB |
 | panos-config | panos-ilm-180d | 180 days | Very small |
 | panos-hipmatch | panos-ilm-14d | 14 days | Small |
-| panos-other | panos-ilm-14d | 14 days | Very small |
+| panos-other (+ -sls) | panos-ilm-7d | 7 days | ~25 MB |
 
-Long-term steady-state disk usage is about 12–15 G / 40 G.
+Since 2026-12-01 ingest is ~1.7 GB/day (NGFW direct traffic logs added 11-25), so retention was cut to 7 days: steady state ≈ 12 GB of ES data, ~85 % disk. All templates also set `number_of_replicas: 0` (single node → cluster green).
+
+> ILM ages an index from its **creation time**, not the date in its name. Raise retention only after freeing disk.
 
 ---
 

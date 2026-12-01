@@ -21,7 +21,7 @@
     --sc:#3b9cff;      /* Service Connection */
     --rn:#22c55e;      /* Remote Network / BGP */
     --gp:#f59e0b;      /* GlobalProtect */
-    --log:#7c8aa5;     /* Syslog */
+    --log:#f472b6;     /* Syslog → ELK (Elastic pink; distinct from all link/state colours on the navy bg) */
     --sec:#a78bfa;     /* AI / Security services */
     --lan:#4b5b78;     /* internal LAN */
     --up:#22c55e;
@@ -67,8 +67,8 @@
     background:radial-gradient(1200px 700px at 45% 40%,rgba(139,92,246,.07),transparent 60%),
                radial-gradient(circle at 1px 1px,#172238 1px,transparent 0) 0 0/26px 26px,var(--bg)}
   #viewport.grabbing{cursor:grabbing}
-  #world{position:absolute;left:0;top:0;width:1760px;height:1290px;transform-origin:0 0}
-  svg.wires,svg#pathsvg{position:absolute;left:0;top:0;width:1760px;height:1290px;z-index:1;overflow:visible;pointer-events:none}
+  #world{position:absolute;left:0;top:0;width:1760px;height:1480px;transform-origin:0 0}
+  svg.wires,svg#pathsvg{position:absolute;left:0;top:0;width:1760px;height:1480px;z-index:1;overflow:visible;pointer-events:none}
   .node{position:absolute;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:12px;
     box-shadow:0 6px 18px rgba(0,0,0,.35);padding:11px 13px;cursor:pointer;transition:box-shadow .2s,transform .15s,border-color .2s}
   .node:hover{border-color:#3a4c70;box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.35);transform:translateY(-2px)}
@@ -118,6 +118,10 @@
   .hub-net b{color:#fff}
   .hub-net .pill{margin:0 2px 0 0;padding:0 6px}
   .node.cloudy{border-style:dashed}
+  .node.gpflat{display:flex;align-items:center;padding:0 14px;border-radius:24px;border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.07)}
+  .node.gpflat h3{margin:0;font-size:13px;white-space:nowrap}
+  .node.gpflat h3 small{font-weight:600;color:#fbbf24;font-size:12px}
+  .node.gpflat .live{display:none}
   .pill{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:10px;background:#0d1526;border:1px solid var(--line);color:var(--muted);margin:2px 3px 0 0}
   /* LIVE status LED */
   .stled{width:10px;height:10px;border-radius:50%;flex:none;margin-left:auto;background:var(--unknown)}
@@ -152,12 +156,25 @@
   /* wire labels */
   .wlabel rect{fill:#0d1526;stroke:#2a3a57;rx:5}
   .wlabel text{font:600 12px Inter,"Segoe UI",Arial;fill:#c7d2e3}
-  line.link-down{stroke:var(--down)!important;stroke-dasharray:7 5!important;animation:dash 1s linear infinite}
-  line.link-warn{stroke:var(--warn)!important}
+  line.link-down,path.link-down{stroke:var(--down)!important;stroke-dasharray:7 5!important;animation:dash 1s linear infinite}
+  line.link-warn,path.link-warn{stroke:var(--warn)!important}
   @keyframes dash{to{stroke-dashoffset:-24}}
   #world[data-hide~="gp"]  [data-layer~="gp"]{display:none}
   #world[data-hide~="log"] [data-layer~="log"]{display:none}
   #world[data-hide~="sec"] [data-layer~="sec"]{display:none}
+  #world[data-hide~="ai"]  [data-layer~="ai"]{display:none}
+  /* 2026-12-01 AI Agent workflow band (Azure HK) */
+  .aizone{position:absolute;z-index:0;border:1.5px dashed rgba(167,139,250,.55);border-radius:18px;background:linear-gradient(180deg,rgba(124,58,237,.07),rgba(34,211,238,.035));pointer-events:none}
+  .aizone .zt{position:absolute;left:18px;top:10px;font-size:13px;font-weight:800;letter-spacing:.4px;color:#c4b5fd}
+  .aizone .zs{position:absolute;left:18px;top:30px;font-size:11.5px;color:#8b97ad}
+  .hostgrp{position:absolute;z-index:0;border:1.5px solid rgba(34,211,238,.45);border-radius:14px;background:rgba(34,211,238,.04);pointer-events:none}
+  .hostgrp .ht{position:absolute;left:12px;top:-10px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.4px;color:#67e8f9;background:#0b1220;border-radius:4px}
+  /* 2026-12-01 geographic boundary: firewalls deployed inside Mainland China (SASE PoP is overseas) */
+  .cnzone{position:absolute;z-index:0;border:1.8px dashed rgba(203,213,225,.6);border-radius:18px;background:rgba(203,213,225,.025);pointer-events:none}
+  .cnzone .ct{position:absolute;left:16px;top:-12px;padding:2px 9px;font-size:11.5px;font-weight:800;letter-spacing:.6px;color:#e2e8f0;background:#0b1220;border:1px solid rgba(203,213,225,.45);border-radius:6px;white-space:nowrap}
+  .cnzone .ct span{font-weight:600;letter-spacing:0;color:#94a3b8}
+  .wstep circle{fill:#7c3aed;stroke:#c4b5fd;stroke-width:1.5}
+  .wstep text{fill:#fff;font-size:13px;font-weight:800}
   #world[data-hide~="lbl"] .wlabel{display:none}
 
   /* ---------- node detail panel (slides in at the right edge of the map) ---------- */
@@ -252,8 +269,9 @@
     <label><input type="checkbox" data-layer-toggle="gp" checked> GlobalProtect</label>
     <label><input type="checkbox" data-layer-toggle="log" checked> Logs / Syslog</label>
     <label><input type="checkbox" data-layer-toggle="sec" checked> AI / Security</label>
+    <label><input type="checkbox" data-layer-toggle="ai" checked> AI Agent</label>
     <label><input type="checkbox" data-layer-toggle="lbl" checked> Link Labels</label>
-    <label title="Animated packets on healthy SASE IPsec tunnels"><input type="checkbox" data-flow-toggle checked> Traffic Flow</label>
+    <label title="Animated packets on healthy SASE IPsec tunnels, AI agent workflow links and syslog feeds to ELK"><input type="checkbox" data-flow-toggle checked> Traffic Flow</label>
   </div>
   <div class="toolbar">
     <button data-refresh title="Refresh now">↻ Refresh</button>
@@ -270,10 +288,11 @@
   <div id="pathbar"><span>⟶ Agent-traced path:</span><b class="p"></b><button data-path-clear>Clear</button></div>
   <div id="world">
     <!-- ===================== WIRES ===================== -->
-    <svg class="wires" viewBox="0 0 1760 1290">
+    <svg class="wires" viewBox="0 0 1760 1480">
       <defs>
         <marker id="ar-gp" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--gp)"/></marker>
         <marker id="ar-log" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--log)"/></marker>
+        <marker id="ar-ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#22d3ee"/></marker>
         <marker id="ar-sec" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--sec)"/></marker>
       </defs>
 
@@ -291,22 +310,18 @@
 
       <!-- ==== GlobalProtect ==== -->
       <g data-layer="gp">
-        <line data-link="gp-sh" x1="1480" y1="501" x2="1650" y2="380" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
-        <line data-link="gp-jp" x1="1480" y1="1069" x2="1650" y2="960" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
+        <line data-link="gp-sh" x1="1450" y1="452" x2="1450" y2="414" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
+        <line data-link="gp-jp" x1="1450" y1="688" x2="1450" y2="726" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
       </g>
 
       <!-- ==== logging plane: four syslog feeds converge on ELK ==== -->
       <g data-layer="log">
-        <path data-link="syslog-gpgw" d="M1350,410 C1380,620 1360,800 1160,905 S990,950 990,998" fill="none" stroke="var(--log)" stroke-width="1.8" stroke-dasharray="4 5" marker-end="url(#ar-log)"/>
-        <path data-link="syslog-aivm" d="M1250,900 C1120,930 1090,980 1030,1050" fill="none" stroke="var(--log)" stroke-width="1.8" stroke-dasharray="4 5" marker-end="url(#ar-log)"/>
-        <path data-link="syslog-scvm" d="M460,620 C560,700 585,880 705,998" fill="none" stroke="var(--log)" stroke-width="1.8" stroke-dasharray="4 5" marker-end="url(#ar-log)"/>
-        <path data-link="syslog-prisma" d="M870,920 C870,955 862,970 862,998" fill="none" stroke="var(--log)" stroke-width="1.8" stroke-dasharray="4 5" marker-end="url(#ar-log)"/>
+        <path data-link="syslog-gpgw" d="M1250,200 C1180,200 1120,190 1059,186" fill="none" stroke="var(--log)" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ar-log)"/>
+        <path data-link="syslog-sg" d="M480,282 C560,272 620,214 711,204" fill="none" stroke="var(--log)" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ar-log)"/>
+        <path data-link="syslog-scvm" d="M460,530 C540,430 580,300 711,232" fill="none" stroke="var(--log)" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ar-log)"/>
+        <path data-link="syslog-prisma" d="M885,375 C885,330 885,290 885,254" fill="none" stroke="var(--log)" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ar-log)"/>
       </g>
 
-      <!-- ==== security services: AIRS <-> aivm ==== -->
-      <g data-layer="sec">
-        <line x1="1120" y1="1070" x2="1360" y2="1000" stroke="var(--sec)" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#ar-sec)"/>
-      </g>
 
       <!-- ==== wire labels ==== -->
       <g class="wlabel" data-layer="data">
@@ -317,18 +332,43 @@
         <g transform="translate(360,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
       <g class="wlabel" data-layer="gp">
-        <g transform="translate(1570,590)"><rect x="-86" y="-12" width="172" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">GP tunnel.8 · 10.230.188.0/24</text></g>
-        <g transform="translate(1570,1158)"><rect x="-86" y="-12" width="172" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">GP tunnel.2 · 10.230.189.0/24</text></g>
+        <g transform="translate(1545,432)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.8</text></g>
+        <g transform="translate(1545,707)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.2</text></g>
       </g>
       <g class="wlabel" data-layer="log">
-        <g transform="translate(540,955)"><rect x="-150" y="-13" width="300" height="26" rx="5"/><text x="0" y="4" text-anchor="middle">Syslog → ELK · UDP514 / TCP6514(TLS) / 5044</text></g>
+        <g transform="translate(1010,318)"><rect x="-150" y="-13" width="300" height="26" rx="5"/><text x="0" y="4" text-anchor="middle">Syslog → ELK · UDP514 / TCP6514(TLS) / 5044</text></g>
       </g>
-      <g class="wlabel" data-layer="sec">
-        <g transform="translate(1330,1180)"><rect x="-116" y="-13" width="232" height="26" rx="5"/><text x="0" y="4" text-anchor="middle">AIRS ⇄ AI-Apps 10.199.3.0/24</text></g>
+
+      <!-- ==== 2026-12-01 AI Agent workflow (Azure HK): user → Entra → agent → PAVM-HK → RN → Prisma JP → AI Gateway ⇄ AIRS → Bedrock ==== -->
+      <g data-layer="ai">
+        <line data-link="rn-azure-hk" x1="1075" y1="1110" x2="1075" y2="920" stroke="var(--rn)" stroke-width="3"/>
+        <line data-link="ai-access" x1="370" y1="1160" x2="460" y2="1170" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="ai-login" x1="460" y1="1260" x2="420" y2="1300" stroke="#22d3ee" stroke-width="2.6" stroke-dasharray="6 4"/>
+        <line data-link="ai-lan" x1="780" y1="1190" x2="820" y2="1190" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <path data-link="ai-egress" d="M1105,920 L1105,1055 L1360,1055 L1360,1085" fill="none" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="ai-airs" x1="1360" y1="1255" x2="1360" y2="1300" stroke="#22d3ee" stroke-width="2.6"/>
+        <line data-link="ai-bedrock" x1="1500" y1="1170" x2="1540" y2="1170" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line x1="620" y1="1285" x2="620" y2="1310" stroke="var(--sec)" stroke-width="2" stroke-dasharray="4 4"/>
+      </g>
+      <g class="wlabel" data-layer="ai">
+        <g transform="translate(415,1140)"><rect x="-30" y="-12" width="60" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">:8501</text></g>
+        <g transform="translate(255,1250)"><rect x="-92" y="-12" width="184" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Device-code sign-in · MFA</text></g>
+        <g transform="translate(950,1075)"><rect x="-118" y="-12" width="236" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureHongKong · eBGP AS65532</text></g>
+        <g transform="translate(1238,1055)"><rect x="-112" y="-12" width="224" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">JP egress 198.51.100.10</text></g>
+        <g transform="translate(1440,1278)"><rect x="-78" y="-12" width="156" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Inline prompt/response scan</text></g>
+      </g>
+      <g class="wstep" data-layer="ai">
+        <g transform="translate(415,1115)"><circle r="12"/><text y="5" text-anchor="middle">1</text></g>
+        <g transform="translate(140,1250)"><circle r="12"/><text y="5" text-anchor="middle">2</text></g>
+        <g transform="translate(800,1160)"><circle r="12"/><text y="5" text-anchor="middle">3</text></g>
+        <g transform="translate(820,1075)"><circle r="12"/><text y="5" text-anchor="middle">4</text></g>
+        <g transform="translate(1114,1020)"><circle r="12"/><text y="5" text-anchor="middle">5</text></g>
+        <g transform="translate(1334,1278)"><circle r="12"/><text y="5" text-anchor="middle">6</text></g>
+        <g transform="translate(1520,1144)"><circle r="12"/><text y="5" text-anchor="middle">7</text></g>
       </g>
     </svg>
     <!-- agent-traced path overlay (drawn by agent-chat.js) -->
-    <svg id="pathsvg" viewBox="0 0 1760 1290"></svg>
+    <svg id="pathsvg" viewBox="0 0 1760 1480"></svg>
 
     <!-- ===================== NODES ===================== -->
     <!-- HUB: Prisma SASE — the core of the whole architecture -->
@@ -359,7 +399,7 @@
       <div class="hub-net">
         <div><b>PoP</b> Tokyo ap-northeast-1 · <b>Service IP</b> 198.51.100.10 · <b>Infra LB</b> 192.168.255.6</div>
         <div><b>SC BGP</b> 10.101.234.1 / .11 · <b>RN BGP</b> 192.168.255.1 ·
-          <span class="pill" style="border-color:var(--sc);color:var(--sc)">SC ×2</span><span class="pill" style="border-color:var(--rn);color:var(--rn)">RN ×2</span><span class="pill" style="border-color:var(--gp);color:var(--gp)">GP ×2</span></div>
+          <span class="pill" style="border-color:var(--sc);color:var(--sc)">SC ×2</span><span class="pill" style="border-color:var(--rn);color:var(--rn)">RN ×3</span><span class="pill" style="border-color:var(--gp);color:var(--gp)">GP ×2</span></div>
       </div>
     </div>
 
@@ -416,18 +456,14 @@
       <div class="kv note">RN advertises: 10.199.0.0/16 · 10.230.199.0/24</div>
     </div>
 
-    <div class="node cloudy" style="left:1480px;top:462px;width:180px;height:106px" data-id="gp-sh" data-layer="gp">
-      <h3>👥 GP Users</h3>
-      <div class="kv">pool 10.230.188.0/24</div>
-      <div class="kv note">→ sase-external-gw tunnel.8</div>
+    <div class="node cloudy gpflat" style="left:1290px;top:452px;width:320px;height:44px" data-id="gp-sh" data-layer="gp">
+      <h3>👥 GlobalProtect Mobile Users <small>· 10.230.188.0/24</small></h3>
     </div>
-    <div class="node cloudy" style="left:1480px;top:1030px;width:180px;height:106px" data-id="gp-jp" data-layer="gp">
-      <h3>👥 GP Users</h3>
-      <div class="kv">pool 10.230.189.0/24</div>
-      <div class="kv note">→ aivm tunnel.2</div>
+    <div class="node cloudy gpflat" style="left:1290px;top:644px;width:320px;height:44px" data-id="gp-jp" data-layer="gp">
+      <h3>👥 GlobalProtect Mobile Users <small>· 10.230.189.0/24</small></h3>
     </div>
 
-    <div class="node" style="left:690px;top:1000px;width:340px;height:190px" data-id="elk" data-layer="log">
+    <div class="node" style="left:715px;top:60px;width:340px;height:190px" data-id="elk" data-layer="log">
       <h3>📊 ELK Log Analytics <span class="tag" style="background:#475569">Log</span></h3>
       <div class="sub">203.0.113.10:3333 · Docker Compose</div>
       <div class="kv"><b>Listeners</b> UDP 514 · TCP 6514(TLS) · TCP 5044</div>
@@ -436,17 +472,63 @@
       <div class="kv note">Aggregates logs from 3 NGFWs + Prisma (SLS)</div>
     </div>
 
-    <div class="node cloudy" style="left:1120px;top:1000px;width:330px;height:160px" data-id="airs" data-layer="sec">
-      <h3><img class="ico" src="assets/prisma-airs.png" alt="Prisma AIRS">Prisma AIRS <span class="tag" style="background:#7c3aed">AI Sec</span></h3>
-      <div class="sub">AI Runtime Security (API / cloud)</div>
-      <div class="kv"><b>Profiles</b> lab-claude · openclaw · airs-api-profile-1</div>
-      <div class="kv note">Works with the aivm AI-Apps zone to protect AI apps / LLM traffic</div>
-    </div>
 
-    <div class="node cloudy" style="left:300px;top:1000px;width:330px;height:120px" data-id="koi" data-layer="sec">
-      <h3>🧩 KOI <span class="tag" style="background:#7c3aed">Supply chain</span></h3>
-      <div class="kv"><b>1668</b> devices · extension / package inventory</div>
-      <div class="kv note">SaaS control plane (API / agent, no inline network path)</div>
+
+    <!-- ===== 2026-12-01 Mainland China boundary (sase-external-gw on Azure China + aivm-alibaba on Alibaba Cloud) ===== -->
+    <div class="cnzone" style="left:1232px;top:80px;width:436px;height:938px"><span class="ct" title="Both firewalls are deployed inside Mainland China; traffic crosses the border to the overseas Prisma Access PoP (Tokyo) over IPsec Remote Networks">MAINLAND CHINA <span>· Azure China + Alibaba Cloud</span></span></div>
+
+    <!-- ===== 2026-12-01 AI Agent workflow band (Azure HK) ===== -->
+    <div class="aizone" style="left:60px;top:1040px;width:1660px;height:422px" data-layer="ai">
+      <div class="zt">AI AGENT WORKFLOW · AZURE HONG KONG → SASE (JP) → AI GATEWAY ⇄ PRISMA AIRS → AWS BEDROCK</div>
+      <div class="zs">HK cannot reach the LLM directly — the agent egresses through PAVM300-HongKong and a Prisma Access RN in Tokyo</div>
+    </div>
+    <div class="node cloudy" style="left:90px;top:1105px;width:280px;height:112px" data-id="ai-user" data-layer="ai">
+      <h3>👤 Employee <span class="tag" style="background:#7c3aed">Step 1</span></h3>
+      <div class="kv">Browser → AI agent <b>:8501</b></div>
+      <div class="kv note">Azure NSG source allow-list</div>
+    </div>
+    <div class="node cloudy" style="left:90px;top:1280px;width:330px;height:165px" data-id="entra" data-layer="ai">
+      <h3>🔐 Microsoft Entra ID <span class="tag" style="background:#2563eb">SaaS · IdP</span></h3>
+      <div class="kv"><b>OAuth 2.0</b> device-code flow + MFA · User.Read</div>
+      <div class="kv"><b>Tenant</b> <entra-tenant-id></div>
+      <div class="kv note">id_token → signed 1h agent session</div>
+    </div>
+    <div class="hostgrp" style="left:445px;top:1092px;width:350px;height:362px" data-layer="ai"><span class="ht">XF-UBUNTU HOST · 10.88.1.9</span></div>
+    <div class="node" style="left:460px;top:1110px;width:320px;height:175px" data-id="aiagent" data-layer="ai">
+      <h3>🤖 AI Agent <span class="tag" style="background:#7c3aed">Azure HK</span></h3>
+      <div class="sub">Streamlit :8501 · Ubuntu 10.88.1.9/24</div>
+      <div class="kv"><b>Auth</b> MSAL → Entra ID (step 2)</div>
+      <div class="kv"><b>LLM</b> OpenAI SDK → aigw.portkey.ai</div>
+    </div>
+    <div class="node cloudy" style="left:460px;top:1310px;width:320px;height:132px" data-id="koi" data-layer="sec ai">
+      <h3>🧩 KOI <span class="tag" style="background:#7c3aed">Endpoint · AES</span></h3>
+      <div class="kv">Endpoint agent on this host · extension / package inventory</div>
+      <div class="kv note">SaaS control plane · 1668 devices</div>
+    </div>
+    <div class="node" style="left:820px;top:1110px;width:340px;height:300px" data-id="pavm-hk" data-layer="ai">
+      <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">PAVM300-HongKong <span class="tag" style="background:var(--rn)">RN · AI egress</span></h3>
+      <div class="sub">Azure HK · PA-VM VM-300 · PAN-OS <b>12.2.4-h3</b></div>
+      <div class="kv"><b>e1/1</b> outside 10.88.2.4 · <b>e1/2</b> inside 10.88.1.4</div>
+      <div class="kv"><b>tunnel.1</b> 192.168.99.1/30 → <b>198.51.100.10</b></div>
+      <div class="kv"><b>BGP</b> AS65532 ⇄ 192.168.255.1 · adv 10.88.1.0/24</div>
+      <div class="kv note">Mgmt 203.0.113.25 · IKE ID 203.0.113.26</div>
+    </div>
+    <div class="node cloudy" style="left:1220px;top:1085px;width:280px;height:170px" data-id="aigw" data-layer="ai">
+      <h3><img class="ico" src="assets/prisma-airs.png" alt="Prisma AIRS">AI Gateway <span class="tag" style="background:#7c3aed">SaaS</span></h3>
+      <div class="sub">Prisma AIRS AI Gateway · TSG <aigw-tsg></div>
+      <div class="kv"><b>vipworkspace</b> · @bedrock-llm-new</div>
+      <div class="kv note">Guardrail hook → Prisma AIRS (step 6)</div>
+    </div>
+    <div class="node cloudy" style="left:1220px;top:1300px;width:280px;height:150px" data-id="airs" data-layer="sec ai">
+      <h3><img class="ico" src="assets/prisma-airs.png" alt="Prisma AIRS">Prisma AIRS <span class="tag" style="background:#7c3aed">AI Runtime Sec</span></h3>
+      <div class="kv"><b>Inline scan</b> · openrouter-security-profile</div>
+      <div class="kv note">Prompt injection · DLP · malicious code/URL · toxic</div>
+    </div>
+    <div class="node cloudy" style="left:1540px;top:1085px;width:170px;height:170px" data-id="bedrock" data-layer="ai">
+      <h3>☁️ AWS Bedrock</h3>
+      <div class="kv"><b>us-east-1</b></div>
+      <div class="kv">Claude Haiku 4.5</div>
+      <div class="kv note">API-key auth</div>
     </div>
 
   </div><!-- /world -->
@@ -505,6 +587,44 @@
 <script>
 /* ---------------- detail data ---------------- */
 const DETAILS = {
+  "pavm-hk":{title:"PAVM300-HongKong",role:"Azure Hong Kong · AI agent egress firewall · Prisma RN To-AzureHongKong",html:`
+    <h4>Platform</h4><ul>
+      <li>PA-VM (Azure) · PAN-OS <code>12.2.4-h3</code> · SN <serial-pavm-hk> · Mgmt <code>10.88.0.4</code> / public <code>203.0.113.25</code></li></ul>
+    <h4>Interfaces / Zones</h4><ul>
+      <li><b>e1/1</b> outside <code>10.88.2.4/24</code> · default route → 10.88.2.1 (Azure)</li>
+      <li><b>e1/2</b> inside <code>10.88.1.4/24</code> — AI agent subnet 10.88.1.0/24 (Ubuntu 10.88.1.9)</li>
+      <li><b>tunnel.1</b> ipsecvpn-prismaaccess <code>192.168.99.1/30</code></li></ul>
+    <h4>Prisma Access</h4><ul>
+      <li>IPsec <b>Ipsec-Tunnel-PrismaAccess-HK</b> / IKE-GW-PrismaAccess-HK (IKEv2, PSK) → <code>198.51.100.10</code>; local IKE ID <code>203.0.113.26</code></li>
+      <li>SASE side: Remote Network <b>RemoteNetwork-To-AzureHongKong</b> · Tokyo (asia-northeast) · eBGP AS65532 <code>192.168.99.1 ⇄ 192.168.255.1</code></li>
+      <li>Advertises <code>10.88.1.0/24</code>; learns the SASE routes (DCs, other RNs) — the agent's Internet egress is the JP node <code>198.51.100.10</code></li>
+      <li><i>RemoteNetwork-To-HK-AIRSFW</i> belongs to a different firewall and is intentionally not shown</li></ul>`},
+  aiagent:{title:"AI Agent · XF-Ubuntu",role:"Azure Hong Kong · Entra-ID-gated Streamlit agent → Prisma AIRS AI Gateway → AWS Bedrock",html:`
+    <h4>Host</h4><ul><li>Ubuntu <code>10.88.1.9/24</code> behind PAVM300-HongKong · SSH via <code>203.0.113.26:22322</code> · app <code>~/ai-agent-poc/app.py</code></li></ul>
+    <h4>Workflow</h4><ol>
+      <li>Employee opens the agent (<code>:8501</code>, Azure NSG allow-list)</li>
+      <li>MSAL device-code sign-in against Microsoft Entra ID (MFA) → id_token → signed 1-hour session</li>
+      <li>Each prompt leaves via PAVM300-HongKong inside <code>10.88.1.4</code></li>
+      <li>IPsec RN To-AzureHongKong → Prisma Access Tokyo</li>
+      <li>JP egress <code>198.51.100.10</code> → <code>aigw.portkey.ai/v1</code>, inline Prisma AIRS scan, metadata <code>_user</code> = signed-in email</li>
+      <li>Gateway → AWS Bedrock us-east-1, Claude Haiku 4.5</li></ol>
+    <h4>Monitoring</h4><ul><li>Health <code>/_stcore/health</code> every 30 s from the collector</li></ul>`},
+  entra:{title:"Microsoft Entra ID",role:"SaaS identity provider for the AI agent",html:`
+    <ul><li>Tenant <code><entra-tenant-id></code> · public client app <code><entra-app-id></code></li>
+      <li>OAuth 2.0 device-authorization grant, scope <code>User.Read</code>; MFA enforced by Entra</li>
+      <li>The agent maps <code>preferred_username</code> to a 1-hour HMAC-signed session and tags every LLM call with it</li>
+      <li>Monitoring: tenant OIDC metadata every 5 min</li></ul>`},
+  aigw:{title:"Prisma AIRS AI Gateway",role:"SaaS · separate tenant (TSG <aigw-tsg>) · managed in Strata Cloud Manager",html:`
+    <ul><li>Inference endpoint <code>https://aigw.portkey.ai/v1</code> (OpenAI-compatible)</li>
+      <li>Workspace <b>vipworkspace</b> · provider <code>@bedrock-llm-new</code> → integration <code>bedrock-llm</code> (AWS Bedrock, API-key auth, us-east-1)</li>
+      <li>Inline guardrail <b>panw-prisma-airs.intercept</b> · profile <code>openrouter-security-profile</code> (blocks before the provider is called)</li>
+      <li>Monitoring: integration/provider state via SCM <code>/ai_gw</code> API every 5 min; active probe prompt every 10 min</li></ul>`},
+  bedrock:{title:"AWS Bedrock",role:"LLM backend reached through the AI Gateway",html:`
+    <ul><li>Region <code>us-east-1</code> · model <code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code> (cross-region inference profile)</li>
+      <li>Auth: Bedrock API key stored in the gateway integration (account <aws-account>)</li>
+      <li>2026-12-01: Claude 3 Haiku / 3.5 Haiku / Sonnet 4 have reached end of life on Bedrock</li>
+      <li>Status is only "up" when the end-to-end probe gets a completion back</li></ul>`},
+  "ai-user":{title:"Employee",role:"AI agent user",html:`<ul><li>Opens the agent in a browser; access restricted by the Azure NSG allow-list; identity proven by Entra ID sign-in</li></ul>`},
   prisma:{title:"Prisma Access (SASE)",role:"Secure Access Service Edge · the network & security hub of the entire architecture",html:`
     <h4>Zero Trust Platform — ZTNA 2.0</h4><ul>
       <li><b>ZTNA 2.0</b> — secure, least-privileged access to all applications; eliminates implicit trust and reduces the attack surface without the complexity of traditional VPNs.</li></ul>
@@ -622,12 +742,18 @@ const DETAILS = {
       <li>Logstash: grok + csv; SLS RFC5424 branch → <code>panos-*-sls-*</code></li>
       <li>Indices: panos-traffic / threat / system / other · ILM delete-only</li></ul>
     <h4>Data Sources</h4><ul>
-      <li>sase-external-gw / scvm send syslog directly; aivm syslog; Prisma cloud logs via SLS → 6514</li></ul>`},
-  airs:{title:"Prisma AIRS (AI Runtime Security)",role:"Security for AI applications / LLM traffic (API cloud service)",html:`
+      <li>sase-external-gw / scvm-aws-hk / scvm-aws-sg send syslog directly (UDP 514); Prisma cloud logs via SLS → 6514; aivm-alibaba does not send logs to ELK</li></ul>`},
+  airs:{title:"Prisma AIRS (AI Runtime Security)",role:"AI Runtime Security · inline prompt/response scan in the AI agent workflow (via AI Gateway)",html:`
+    <h4>In the AI agent workflow (step 6)</h4><ul>
+      <li>The AI Gateway calls Prisma AIRS on every request (<code>panw-prisma-airs.intercept</code>, profile <code>openrouter-security-profile</code>): prompt scan before Bedrock, response scan after</li>
+      <li>Block → HTTP 446 <code>hooks_failed</code> returned to the agent, Bedrock is never called</li>
+      <li>Live status = verdict + scan latency of the collector's end-to-end probe (every 10 min)</li>
+      <li>Note: this gateway profile lives in the AI Gateway tenant (TSG <aigw-tsg>); the <code>prisma-airs</code> MCP connector sees the profiles below</li></ul>
     <ul><li>Security profiles: <code>lab-claude</code> · <code>openclaw</code> (rev1/2) · <code>airs-api-profile-1</code> (rev2/3)</li>
-    <li>Works with the aivm <b>AI-Apps</b> zone (10.199.3.0/24) to scan prompts and responses in real time</li>
-    <li>API/runtime form factor, not an inline network hop; combined with aivm AI Runtime Security for defense-in-depth for AI</li></ul>`},
-  koi:{title:"KOI (Supply Chain / Extension Governance)",role:"SaaS control plane · device software and extension inventory",html:`
+    <li>API/runtime form factor, not an inline network hop</li></ul>`},
+  koi:{title:"KOI (Supply Chain / Extension Governance)",role:"Endpoint security (AES) — agent runs on the AI agent host XF-Ubuntu · SaaS control plane",html:`
+    <h4>In the AI agent workflow</h4><ul>
+      <li>KOI's endpoint agent runs on <b>XF-Ubuntu</b> (10.88.1.9), the host of the Entra-ID-gated AI agent — it governs the software, packages and extensions on the AI endpoint</li></ul>
     <ul><li>Manages <b>1668</b> devices</li>
     <li>Inventories software supply-chain assets: browser extensions, npm, pip, VS Code, etc.</li>
     <li>API / agent form factor with no inline network path; serves as a visibility and governance layer</li></ul>`}
@@ -636,7 +762,7 @@ const DETAILS = {
 <script>
 /* ---------------- pan / zoom ---------------- */
 const vp=document.getElementById('viewport'), world=document.getElementById('world');
-const WORLD_W=1760, WORLD_H=1290;
+const WORLD_W=1760, WORLD_H=1480;
 let scale=1, tx=0, ty=0;
 function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;}
 function fit(){
@@ -684,12 +810,15 @@ document.querySelectorAll('[data-layer-toggle]').forEach(cb=>cb.addEventListener
 }));
 
 /* ---------------- "ask the agent" quick actions per node ---------------- */
-const NODE_NAME={prisma:'Prisma Access',scvm:'scvm-aws-hk','aws-sg':'scvm-aws-sg',gpgw:'sase-external-gw',aivm:'aivm-alibaba',
+const NODE_NAME={'pavm-hk':'PAVM300-HongKong',aiagent:'AI Agent (XF-Ubuntu)',aigw:'Prisma AIRS AI Gateway',entra:'Microsoft Entra ID',bedrock:'AWS Bedrock','ai-user':'AI agent employee',prisma:'Prisma Access',scvm:'scvm-aws-hk','aws-sg':'scvm-aws-sg',gpgw:'sase-external-gw',aivm:'aivm-alibaba',
   'dc-hk':'Data Center (HK)','dc-sg':'Data Center (SG)','gp-sh':'GlobalProtect users on sase-external-gw','gp-jp':'GlobalProtect users on aivm-alibaba',
   elk:'ELK',airs:'Prisma AIRS',koi:'KOI'};
 function askActions(id){
   const n=NODE_NAME[id]||id;
-  const fw=['scvm','aws-sg','gpgw','aivm'];
+  const fw=['scvm','aws-sg','gpgw','aivm','pavm-hk'];
+  if(['aiagent','aigw','entra','bedrock','ai-user'].includes(id)) return [
+    'Check the AI agent workflow end to end: PAVM300-HongKong health, the IPsec tunnel and BGP of Remote Network To-AzureHongKong, and recent traffic from 10.88.1.9.',
+    'Is traffic from the AI agent 10.88.1.9 leaving through Prisma Access Japan? Show the route and sessions on PAVM300-HongKong.'];
   if(fw.includes(id)) return [
     `Run a health check on ${n}: system resources, IPsec tunnels, BGP peers, recent threats, and anything abnormal versus baseline.`,
     `Review the security policy and NAT rules on ${n} and flag risky, unused or shadowed rules.`,
@@ -704,14 +833,15 @@ function askActions(id){
   if(id==='gp-jp') return ['Which GlobalProtect users are online on aivm-alibaba right now, and were there any recent login failures?'];
   if(id==='elk') return ['Summarize the last 24 hours of threat logs in ELK by severity, source device and top signatures.',
                          'Is every log source (3 NGFWs + Prisma SLS) still sending logs to ELK?'];
-  if(id==='airs') return ['Summarize the Prisma AIRS security profiles and any recent runtime scan detections.'];
+  if(id==='airs') return ['Summarize the Prisma AIRS security profiles and any recent runtime scan detections.',
+    'Explain how Prisma AIRS inspects the AI agent prompts and responses in the AI Gateway workflow, and what happens when a prompt is blocked.'];
   if(id==='koi') return ['Summarize the KOI inventory: risky browser extensions and software packages across managed devices.'];
   return [];
 }
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
@@ -749,9 +879,9 @@ fit();
 let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fit,120);});
 </script>
 <script src="auth-guard.js?v=1"></script>
-<script src="topo-live.js?v=20"></script>
-<script src="topo-flow.js?v=21"></script>
-<script src="agent-chat.js?v=19"></script>
-<script src="agent-insights.js?v=20"></script>
+<script src="topo-live.js?v=29"></script>
+<script src="topo-flow.js?v=28"></script>
+<script src="agent-chat.js?v=25"></script>
+<script src="agent-insights.js?v=28"></script>
 </body>
 </html>

@@ -21,12 +21,13 @@
   // MCP server → topology node id (for live highlight on the map)
   var SERVER_NODE = {
     'panos-sase-external-gw': 'gpgw', 'panos-gpgw-azure': 'gpgw' /* legacy name */, 'panos-scvm-aws-hk': 'scvm', 'panos-scvm-aws-sg': 'aws-sg',
-    'panos-aivm-alibaba': 'aivm', 'scm': 'prisma', 'elk': 'elk', 'koi': 'koi', 'prisma-airs': 'airs'
+    'panos-aivm-alibaba': 'aivm', 'panos-pavm-hk': 'pavm-hk', 'scm': 'prisma', 'elk': 'elk', 'koi': 'koi', 'prisma-airs': 'airs'
   };
   var NODE_LABEL = {
     'gp-sh': 'GP users (sase-external-gw)', 'gp-jp': 'GP users (aivm)', gpgw: 'sase-external-gw', aivm: 'aivm-alibaba',
     prisma: 'Prisma Access', scvm: 'scvm-aws-hk', 'aws-sg': 'scvm-aws-sg', 'dc-hk': 'DC HK', 'dc-sg': 'DC SG',
-    elk: 'ELK', airs: 'Prisma AIRS', koi: 'KOI'
+    elk: 'ELK', airs: 'Prisma AIRS', koi: 'KOI',
+    'pavm-hk': 'PAVM300-HongKong', aiagent: 'AI Agent', entra: 'Entra ID', aigw: 'AI Gateway', bedrock: 'AWS Bedrock'
   };
   var SUGGESTIONS = [
     'Run a health check across all firewalls and Prisma Access',

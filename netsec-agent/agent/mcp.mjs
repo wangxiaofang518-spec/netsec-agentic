@@ -19,12 +19,14 @@ const PANOS_HOSTS = {
   "panos-scvm-aws-hk": env.PANOS_HOST_SCVM_AWS_HK || "203.0.113.22",
   "panos-scvm-aws-sg": env.PANOS_HOST_SCVM_AWS_SG || "203.0.113.23",
   "panos-aivm-alibaba": env.PANOS_HOST_AIVM_ALIBABA || "203.0.113.24",
+  "panos-pavm-hk": env.PANOS_HOST_PAVM_HK || "203.0.113.25", // 2026-12-01 PAVM300-HongKong (Azure HK, AI agent egress)
 };
 const PANOS_KEYS = {
   "panos-sase-external-gw": env.PANOS_API_KEY_SASE_EXTERNAL_GW || env.PANOS_API_KEY_GPGW_AZURE,
   "panos-scvm-aws-hk": env.PANOS_API_KEY_SCVM_AWS_HK,
   "panos-scvm-aws-sg": env.PANOS_API_KEY_SCVM_AWS_SG,
   "panos-aivm-alibaba": env.PANOS_API_KEY_AIVM_ALIBABA,
+  "panos-pavm-hk": env.PANOS_API_KEY_PAVM_HK,
 };
 
 // panos npm 包入口（node:22-bookworm 全局模块默认路径；可用 PANOS_MCP_INDEX 覆盖）

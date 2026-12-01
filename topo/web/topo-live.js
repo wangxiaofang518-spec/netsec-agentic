@@ -17,12 +17,13 @@
   var NODE_LINKS = {
     gpgw: ['rn-azure-cn', 'gp-sh', 'syslog-gpgw'],
     scvm: ['sc-aws-hk', 'syslog-scvm'],
-    aivm: ['rn-alibaba', 'gp-jp', 'syslog-aivm'],
-    prisma: ['sc-aws-hk', 'sc-aws-sg', 'rn-azure-cn', 'rn-alibaba']
+    aivm: ['rn-alibaba', 'gp-jp'],
+    'pavm-hk': ['rn-azure-hk', 'ai-lan'],
+    prisma: ['sc-aws-hk', 'sc-aws-sg', 'rn-azure-cn', 'rn-alibaba', 'rn-azure-hk']
   };
 
   // 静态节点（无实时数据源）：直接标蓝灰静态灯
-  var STATIC_NODES = { 'airs': 1, 'koi': 1, 'aws-sg': 1, 'dc-hk': 1, 'dc-sg': 1, 'gp-sh': 1, 'gp-jp': 1, 'elk': 1 };
+  var STATIC_NODES = { 'airs': 1, 'koi': 1, 'aws-sg': 1, 'dc-hk': 1, 'dc-sg': 1, 'gp-sh': 1, 'gp-jp': 1, 'ai-user': 1 };   // elk is live since 2026-12-01
 
   var STATE_CLASS = {
     up: 'st-up', down: 'st-down', warn: 'st-warn',
@@ -91,6 +92,8 @@
     }
     if (id === 'prisma' && nd.sls_logs_15m != null)
       parts.push('<span class="m">SLS logs 15m <b>' + num(nd.sls_logs_15m) + '</b></span>');
+    // generic [label, value] metrics (AI agent workflow nodes, 2026-12-01)
+    (nd.metrics || []).forEach(function (m) { parts.push('<span class="m">' + esc(m[0]) + ' <b>' + esc(m[1]) + '</b></span>'); });
 
     if (parts.length) { row.className = 'live'; row.innerHTML = parts.join(''); }
     else { row.className = 'live empty'; row.textContent = (nd.note || 'Online'); }
@@ -157,6 +160,11 @@
     }
     if (id === 'prisma' && nd.sls_logs_15m != null)
       rows.push('<div style="margin-top:4px">SLS logs (last 15m): <b>' + num(nd.sls_logs_15m) + '</b> → Prisma log forwarding ' + (nd.sls_logs_15m > 0 ? 'healthy' : '<span style="color:var(--warn)">nothing received</span>') + '</div>');
+    if (nd.metrics && nd.metrics.length)
+      rows.push('<div style="margin-top:4px">' + nd.metrics.map(function (m) { return esc(m[0]) + ' <b>' + esc(m[1]) + '</b>'; }).join(' · ') + '</div>');
+    if (nd.probe_at) rows.push('<div style="margin-top:4px">Last end-to-end probe: ' + esc(nd.probe_at) + '</div>');
+    if (nd.config) rows.push('<div style="margin-top:4px">Gateway config: integration <code>' + esc(nd.config.integration) + '</code> ' + esc(nd.config.integration_status)
+      + ' (' + esc(nd.config.auth_type) + ', ' + esc(nd.config.region) + ') · provider <code>' + esc(nd.config.provider) + '</code> ' + esc(nd.config.provider_status) + '</div>');
     if (nd.note) rows.push('<div style="margin-top:4px;color:var(--muted)">' + esc(nd.note) + '</div>');
 
     return '<h4>Live Status</h4><div class="livebox">' + rows.join('') + '</div>';

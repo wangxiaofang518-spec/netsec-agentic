@@ -13,7 +13,8 @@
   var NAME = {
     gpgw: 'sase-external-gw', scvm: 'scvm-aws-hk', 'aws-sg': 'scvm-aws-sg', aivm: 'aivm-alibaba', prisma: 'Prisma Access',
     elk: 'ELK', airs: 'Prisma AIRS', koi: 'KOI', 'dc-hk': 'Data Center (HK)', 'dc-sg': 'Data Center (SG)',
-    'gp-sh': 'GP users (sase-external-gw)', 'gp-jp': 'GP users (aivm)'
+    'gp-sh': 'GP users (sase-external-gw)', 'gp-jp': 'GP users (aivm)',
+    'pavm-hk': 'PAVM300-HongKong', aiagent: 'AI Agent (XF-Ubuntu)', entra: 'Microsoft Entra ID', aigw: 'Prisma AIRS AI Gateway', bedrock: 'AWS Bedrock'
   };
   var LINK = {
     'rn-azure-cn': { label: 'Remote Network To-AzureChina (sase-external-gw tunnel.10 ⇄ Prisma)', node: 'gpgw' },
@@ -24,8 +25,15 @@
     'gp-jp': { label: 'GlobalProtect gateway on aivm-alibaba', node: 'aivm' },
     'syslog-gpgw': { label: 'Syslog sase-external-gw → ELK', node: 'elk' },
     'syslog-scvm': { label: 'Syslog scvm-aws-hk → ELK', node: 'elk' },
-    'syslog-aivm': { label: 'Syslog aivm-alibaba → ELK', node: 'elk' },
-    'syslog-prisma': { label: 'Prisma SLS logs → ELK', node: 'elk' }
+    'syslog-sg': { label: 'Syslog scvm-aws-sg → ELK', node: 'elk' },
+    'syslog-prisma': { label: 'Prisma SLS logs → ELK', node: 'elk' },
+    'rn-azure-hk': { label: 'Remote Network To-AzureHongKong (PAVM300-HongKong tunnel.1 ⇄ Prisma)', node: 'pavm-hk' },
+    'ai-access': { label: 'AI agent web UI :8501 (XF-Ubuntu)', node: 'aiagent' },
+    'ai-login': { label: 'AI agent sign-in via Microsoft Entra ID', node: 'entra' },
+    'ai-lan': { label: 'AI agent 10.88.1.9 → PAVM300-HongKong inside', node: 'pavm-hk' },
+    'ai-egress': { label: 'Prisma Access JP egress → AI Gateway', node: 'aigw' },
+    'ai-airs': { label: 'AI Gateway ⇄ Prisma AIRS inline scan', node: 'airs' },
+    'ai-bedrock': { label: 'AI Gateway → AWS Bedrock (end-to-end probe)', node: 'bedrock' }
   };
   var CONNECTORS = [
     { id: 'scm', label: 'Strata Cloud Manager', sub: 'Prisma Access config & SASE' },
@@ -33,6 +41,7 @@
     { id: 'panos-scvm-aws-hk', label: 'scvm-aws-hk', sub: 'PAN-OS NGFW · AWS HK' },
     { id: 'panos-scvm-aws-sg', label: 'scvm-aws-sg', sub: 'PAN-OS NGFW · AWS SG' },
     { id: 'panos-aivm-alibaba', label: 'aivm-alibaba', sub: 'PAN-OS AI Runtime · Alibaba' },
+    { id: 'panos-pavm-hk', label: 'PAVM300-HongKong', sub: 'PAN-OS NGFW · Azure HK (AI agent egress)' },
     { id: 'elk', label: 'ELK', sub: 'Log search & analytics' },
     { id: 'prisma-airs', label: 'Prisma AIRS', sub: 'AI Runtime Security' },
     { id: 'koi', label: 'KOI', sub: 'Software supply chain' }

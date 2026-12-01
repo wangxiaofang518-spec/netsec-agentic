@@ -71,7 +71,7 @@ DEVICES = {
         "has_gp": False,
         "prisma_links": ["sc-aws-sg"],
         "gp_link": None,
-        "syslog_link": None,
+        "syslog_link": "syslog-sg",     # 2026-12-01: verified UDP514 → ELK, ~40k logs/day
         "es_host_match": ["PrismaSC-SG", "PAVM100-PrismaSC-SG", "scvm-aws-sg"],
     },
     "aivm": {
@@ -80,9 +80,23 @@ DEVICES = {
         "has_gp": True,
         "prisma_links": ["rn-alibaba"],
         "gp_link": "gp-jp",
-        "syslog_link": "syslog-aivm",
+        "syslog_link": None,            # 2026-12-01: aivm does not send syslog to ELK (no plan) — line removed per user
         "prisma_static": True,          # aivm→Prisma 纯静态无 BGP
         "es_host_match": ["AI-SECVM", "Alibaba", "aivm"],
+    },
+    "pavm-hk": {  # PAVM300-HongKong（Azure 香港，AI agent 出口防火墙，2026-12-01 加入）
+        # 只有 1 条 IPsec：tunnel.1 Ipsec-Tunnel-PrismaAccess-HK → 198.51.100.10
+        # = SASE RN「RemoteNetwork-To-AzureHongKong」(eBGP AS65532, 192.168.99.1⇄192.168.255.1，通告 10.88.1.0/24)。
+        # RemoteNetwork-To-HK-AIRSFW 属另一台防火墙，不计入本拓扑（用户确认）。
+        "host": os.environ.get("PANOS_HOST_PAVM_HK", "203.0.113.25"),
+        "key_env": "PANOS_API_KEY_PAVM_HK",
+        "has_gp": False,
+        "prisma_links": ["rn-azure-hk"],
+        "prisma_remotes": ["198.51.100.10"],
+        "prisma_bgp_peers": ["192.168.255.1"],
+        "gp_link": None,
+        "syslog_link": None,
+        "es_host_match": ["PAVM300-HongKong"],
     },
 }
 
@@ -324,6 +338,57 @@ def es_sls_count(window_min=15):
         log("ES sls count failed:", str(e)[:100])
         return None
 
+def es_direct_logs_by_host(window_min=10):
+    """NGFW 直发 syslog（非 SLS）最近 window_min 分钟按 device_hostname 计数；失败返回 None。"""
+    body = {"size": 0, "query": {"bool": {"filter": [{"range": {"@timestamp": {"gte": "now-%dm" % window_min}}}],
+                                          "must_not": [{"term": {"log_origin": "sls"}}]}},
+            "aggs": {"h": {"terms": {"field": "device_hostname", "size": 50}}}}
+    try:
+        j = es_search("panos-*,-panos-*-sls-*", body)
+        return {b["key"]: b["doc_count"] for b in j["aggregations"]["h"]["buckets"]}
+    except Exception as e:
+        log("ES direct-log count failed:", str(e)[:100])
+        return None
+
+LOGSTASH_URL = os.environ.get("LOGSTASH_URL", "http://logstash:9600")
+
+def elk_health():
+    """ELK 节点实时状态（2026-12-01 起不再是静态节点）：ES 集群健康 + 10 分钟入库量 + 磁盘 + Logstash API。"""
+    nd = {"metrics": []}
+    try:
+        h = requests.get("%s/_cluster/health" % ES_URL, timeout=API_TIMEOUT).json()
+        cl = h.get("status", "unknown")
+    except Exception as e:
+        return {"status": "down", "error": "Elasticsearch unreachable (%s)" % type(e).__name__}
+    try:
+        ing = es_search("panos-*", {"size": 0, "track_total_hits": True,
+                                    "query": {"range": {"@timestamp": {"gte": "now-10m"}}}})["hits"]["total"]["value"]
+    except Exception:
+        ing = None
+    disk = None
+    try:
+        a = requests.get("%s/_cat/allocation?format=json&h=disk.percent" % ES_URL, timeout=API_TIMEOUT).json()
+        disk = int(a[0].get("disk.percent") or 0) if a else None
+    except Exception:
+        pass
+    try:
+        ls_ok = requests.get(LOGSTASH_URL + "/", timeout=5).status_code == 200
+    except Exception:
+        ls_ok = False
+    nd["metrics"] = [["ES", cl], ["Ingest 10m", "{:,}".format(ing) if ing is not None else "—"],
+                     ["Disk", "%s%%" % disk if disk is not None else "—"], ["Logstash", "ok" if ls_ok else "down"]]
+    if cl == "red":
+        nd["status"], nd["error"] = "down", "ES cluster status red"
+    elif not ls_ok:
+        nd["status"], nd["note"] = "warn", "Logstash API not answering (http://logstash:9600)"
+    elif not ing:
+        nd["status"], nd["note"] = "warn", "no logs ingested in the last 10 minutes"
+    elif disk is not None and disk >= 85:
+        nd["status"], nd["note"] = "warn", "ES disk %d%% (high watermark 90%%) — check ILM retention" % disk
+    else:
+        nd["status"] = "up"
+    return nd
+
 def match_host(es_map, matchers):
     """在 ES 聚合结果里按子串匹配设备主机名，返回命中的聚合值。"""
     for host, val in es_map.items():
@@ -372,11 +437,11 @@ def build_snapshot():
                     break
 
     # Prisma 节点：由 4 台 NGFW（2 SC + gpgw 单 RN + aivm RN）到它的隧道/BGP + SLS 到达综合推断
-    prisma_link_ids = ("sc-aws-hk", "sc-aws-sg", "rn-azure-cn", "rn-alibaba")
+    prisma_link_ids = ("sc-aws-hk", "sc-aws-sg", "rn-azure-cn", "rn-alibaba", "rn-azure-hk")
     up_tuns = [lid for lid in prisma_link_ids if links.get(lid, {}).get("tunnel") == "up"]
     sls = es_sls_count(15)
     prisma = {"status": "inferred",
-              "note": "Inferred status (no cloud-side credentials on the server): derived from the tunnels/BGP of the 4 NGFWs to Prisma (HK + SG service connections, sase-external-gw RN To-AzureChina, aivm RN) plus SLS log arrival.",
+              "note": "Inferred status (no cloud-side credentials on the server): derived from the tunnels/BGP of the 5 NGFWs to Prisma (HK + SG service connections, sase-external-gw RN To-AzureChina, aivm RN, PAVM300-HongKong RN To-AzureHongKong) plus SLS log arrival.",
               "sls_logs_15m": sls}
     total_prisma_links = len(prisma_link_ids)
     if len(up_tuns) == 0:
@@ -388,23 +453,267 @@ def build_snapshot():
     nodes["prisma"] = prisma
 
     # 静态节点（aws-sg 现已受管，不在此列）
-    for sid in ("elk", "airs", "koi", "dc-hk", "dc-sg", "gp-sh", "gp-jp"):
+    try:
+        nodes["elk"] = elk_health()
+    except Exception as e:
+        nodes["elk"] = {"status": "unknown", "error": "elk check: %s" % str(e)[:80]}
+    for sid in ("airs", "koi", "dc-hk", "dc-sg", "gp-sh", "gp-jp", "ai-user"):
         nodes.setdefault(sid, {"status": "static"})
 
     # 补全前端期望的 link 键（未探测到的置 unknown）
-    for lid in ("sc-aws-hk", "sc-aws-sg", "rn-azure-cn", "rn-alibaba",
-                "gp-sh", "gp-jp", "syslog-gpgw", "syslog-scvm", "syslog-aivm", "syslog-prisma"):
+    for lid in ("sc-aws-hk", "sc-aws-sg", "rn-azure-cn", "rn-alibaba", "rn-azure-hk",
+                "gp-sh", "gp-jp", "syslog-gpgw", "syslog-scvm", "syslog-sg", "syslog-prisma"):
         links.setdefault(lid, {"tunnel": "unknown"})
     # syslog 链路：设备 up 即视为在发日志（粗略）
-    if nodes["gpgw"].get("status") in ("up", "warn"): links["syslog-gpgw"] = {"tunnel": "up"}
-    if nodes["scvm"].get("status") in ("up", "warn"): links["syslog-scvm"] = {"tunnel": "up"}
-    if nodes["aivm"].get("status") in ("up", "warn"): links["syslog-aivm"] = {"tunnel": "up"}
+    # syslog 链路（2026-12-01 起按 ELK 实际收到的直发日志判定；ES 查询失败时退回"设备 up 即视为在发"）
+    direct = es_direct_logs_by_host(10)
+    for nid, cfg in DEVICES.items():
+        lid = cfg.get("syslog_link")
+        if not lid: continue
+        if direct is None:
+            if nodes[nid].get("status") in ("up", "warn"): links[lid] = {"tunnel": "up"}
+            continue
+        cnt = match_host(direct, cfg["es_host_match"]) or 0
+        links[lid] = {"tunnel": "up" if cnt > 0 else "down", "logs_10m": cnt}
     if sls: links["syslog-prisma"] = {"tunnel": "up"}
+
+    # AI Agent 工作流链路（独立线程采集，这里只合并缓存；任何异常都不影响上面的既有节点）
+    try:
+        merge_ai_chain(nodes, links)
+    except Exception as e:
+        log("ai chain merge error: %s" % str(e)[:120])
 
     return {"generated_at": datetime.now(TZ).isoformat(timespec="seconds"),
             "poll_interval": POLL_INTERVAL,
             "collector": "topo-collector",
             "nodes": nodes, "links": links}
+
+# ---------------- AI Agent workflow chain (2026-12-01) ----------------
+# Azure HK: 员工 → Entra ID 认证 → Ubuntu AI Agent(10.88.1.9) → PAVM300-HongKong → IPsec RN To-AzureHongKong
+#           → Prisma Access(JP) 出口 198.51.100.10 → Prisma AIRS AI Gateway(SaaS, TSG <aigw-tsg>) → AWS Bedrock
+# 独立线程按各自频率采集，结果缓存在 _AI_STATE；build_snapshot 只读缓存，慢/失败都不拖累 30s 主循环。
+AI_AGENT_HEALTH_URL = os.environ.get("AI_AGENT_HEALTH_URL", "http://203.0.113.26:8501/_stcore/health")
+ENTRA_TENANT_ID     = os.environ.get("ENTRA_TENANT_ID", "<entra-tenant-id>")
+AIGW_TSG_ID         = os.environ.get("AIGW_TSG_ID", "<aigw-tsg>")
+AIGW_API_BASE       = os.environ.get("AIGW_API_BASE", "https://api.apps.paloaltonetworks.com/ai_gw")
+AIGW_INFER_URL      = os.environ.get("AIGW_INFER_URL", "https://aigw.portkey.ai/v1")
+AIGW_MODEL          = os.environ.get("AIGW_MODEL", "@bedrock-llm-new/us.anthropic.claude-haiku-4-5-20251001-v1:0")
+AIGW_INTEGRATION    = os.environ.get("AIGW_INTEGRATION", "bedrock-llm")
+AIGW_PROVIDER       = os.environ.get("AIGW_PROVIDER", "bedrock-llm-new")
+AIGW_WORKSPACE_ID   = os.environ.get("AIGW_WORKSPACE_ID", "<aigw-workspace-id>")
+AI_FAST_INTERVAL    = int(os.environ.get("AI_FAST_INTERVAL", "30"))     # agent health
+AI_CFG_INTERVAL     = int(os.environ.get("AI_CFG_INTERVAL", "300"))     # Entra OIDC + gateway config
+AI_PROBE_INTERVAL   = int(os.environ.get("AI_PROBE_INTERVAL", "600"))   # active inference probe (uses tokens)
+AI_PROBE_PROMPT     = os.environ.get("AI_PROBE_PROMPT", "What is the capital of France?")
+
+_AI_LOCK = threading.Lock()
+_AI_STATE = {}          # key -> {"ts": epoch, ...result}
+_AIGW_TOKEN = {"tok": None, "exp": 0}
+
+def _ai_put(k, v):
+    v["ts"] = time.time()
+    with _AI_LOCK:
+        _AI_STATE[k] = v
+
+def _ai_get(k):
+    with _AI_LOCK:
+        return dict(_AI_STATE.get(k) or {})
+
+def _ms(t0):
+    return int((time.time() - t0) * 1000)
+
+def ai_check_agent():
+    t0 = time.time()
+    try:
+        r = requests.get(AI_AGENT_HEALTH_URL, timeout=8)
+        ok = r.status_code == 200 and r.text.strip().lower().startswith("ok")
+        _ai_put("agent", {"ok": ok, "latency_ms": _ms(t0), "http": r.status_code,
+                          "error": None if ok else "health HTTP %s" % r.status_code})
+    except Exception as e:
+        _ai_put("agent", {"ok": False, "error": "unreachable (%s) — check Azure NSG allow-list for the collector egress IP" % type(e).__name__})
+
+def ai_check_entra():
+    t0 = time.time()
+    try:
+        r = requests.get("https://login.microsoftonline.com/%s/v2.0/.well-known/openid-configuration" % ENTRA_TENANT_ID, timeout=10)
+        j = r.json() if r.status_code == 200 else {}
+        ok = ENTRA_TENANT_ID in (j.get("issuer") or "")
+        _ai_put("entra", {"ok": ok, "latency_ms": _ms(t0), "issuer_ok": ok,
+                          "device_flow": "device_authorization_endpoint" in j,
+                          "error": None if ok else "OIDC metadata HTTP %s" % r.status_code})
+    except Exception as e:
+        _ai_put("entra", {"ok": False, "error": "OIDC metadata unreachable (%s)" % type(e).__name__})
+
+def _aigw_token():
+    if _AIGW_TOKEN["tok"] and time.time() < _AIGW_TOKEN["exp"] - 60:
+        return _AIGW_TOKEN["tok"]
+    cid, sec = os.environ.get("AIGW_CLIENT_ID", ""), os.environ.get("AIGW_CLIENT_SECRET", "")
+    if not cid or not sec:
+        raise RuntimeError("AIGW_CLIENT_ID/SECRET not configured")
+    r = requests.post("https://auth.apps.paloaltonetworks.com/oauth2/access_token", auth=(cid, sec),
+                      data={"grant_type": "client_credentials", "scope": "tsg_id:%s" % AIGW_TSG_ID}, timeout=15)
+    r.raise_for_status()
+    j = r.json()
+    _AIGW_TOKEN["tok"], _AIGW_TOKEN["exp"] = j["access_token"], time.time() + int(j.get("expires_in", 900))
+    return _AIGW_TOKEN["tok"]
+
+def ai_check_gateway_config():
+    try:
+        h = {"Authorization": "Bearer " + _aigw_token()}
+        ri = requests.get("%s/admin/v2/integrations/%s" % (AIGW_API_BASE, AIGW_INTEGRATION), headers=h, timeout=20)
+        ri.raise_for_status()
+        ji = ri.json(); cfg = ji.get("configurations") or {}
+        rp = requests.get("%s/v2/providers/%s" % (AIGW_API_BASE, AIGW_PROVIDER), headers=h,
+                          params={"workspace_id": AIGW_WORKSPACE_ID}, timeout=20)
+        jp = rp.json() if rp.status_code == 200 else {}
+        _ai_put("gwcfg", {"ok": ji.get("status") == "active" and jp.get("status", "active") == "active",
+                          "integration": AIGW_INTEGRATION, "integration_status": ji.get("status"),
+                          "auth_type": cfg.get("aws_auth_type"), "region": cfg.get("aws_region"),
+                          "provider": AIGW_PROVIDER, "provider_status": jp.get("status"),
+                          "updated": ji.get("last_updated_at"), "error": None})
+    except Exception as e:
+        _ai_put("gwcfg", {"ok": False, "error": "SCM ai_gw API: %s" % str(e)[:100]})
+
+def ai_probe_inference():
+    key = os.environ.get("AIGW_PROBE_KEY", "").strip()
+    if not key:
+        _ai_put("probe", {"configured": False})
+        return
+    t0 = time.time()
+    try:
+        r = requests.post(AIGW_INFER_URL.rstrip("/") + "/chat/completions",
+                          headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
+                                   "x-portkey-metadata": json.dumps({"_user": "netsec-agentic-probe", "user_group": "probe"})},
+                          json={"model": AIGW_MODEL, "max_tokens": 10,
+                                "messages": [{"role": "user", "content": AI_PROBE_PROMPT}]}, timeout=45)
+        lat = _ms(t0)
+        try: j = r.json()
+        except Exception: j = {}
+        verdict, airs = None, {}
+        for phase in ("before_request_hooks", "after_request_hooks"):
+            for hk in ((j.get("hook_results") or {}).get(phase) or []):
+                v = "allow" if hk.get("verdict") else "block"
+                if phase == "before_request_hooks": verdict = v
+                else: airs["resp_verdict"] = v
+                for ch in (hk.get("checks") or []):
+                    d = ch.get("data") or {}
+                    if d.get("profile_name"):
+                        airs.update(profile=d.get("profile_name"), category=d.get("category"), action=d.get("action"))
+                    if phase == "before_request_hooks" and ch.get("execution_time") is not None:
+                        airs["ms"] = ch.get("execution_time")
+        res = {"configured": True, "http": r.status_code, "latency_ms": lat, "airs_verdict": verdict, "airs": airs}
+        if r.status_code == 200:
+            u = j.get("usage") or {}
+            res.update({"gw_ok": True, "bedrock_ok": True, "tokens": u.get("total_tokens"),
+                        "model": j.get("model") or AIGW_MODEL.split("/", 1)[-1]})
+        else:
+            msg = ((j.get("error") or {}).get("message") if isinstance(j.get("error"), dict) else None) or r.text[:120]
+            if r.status_code == 446:      # AIRS guardrail blocked the prompt before the provider
+                res.update({"gw_ok": True, "bedrock_ok": None, "airs_verdict": "block", "error": "probe prompt blocked by AIRS guardrail"})
+            elif j.get("provider") == "bedrock" or str(msg).lower().startswith("bedrock error"):
+                res.update({"gw_ok": True, "bedrock_ok": False, "error": str(msg)[:140]})
+            else:
+                res.update({"gw_ok": r.status_code < 500, "bedrock_ok": None, "error": "gateway HTTP %s: %s" % (r.status_code, str(msg)[:110])})
+        _ai_put("probe", res)
+    except Exception as e:
+        _ai_put("probe", {"configured": True, "gw_ok": False, "bedrock_ok": None, "error": "gateway unreachable (%s)" % type(e).__name__})
+
+def ai_loop():
+    log("ai chain loop started: agent %ds / config %ds / probe %ds" % (AI_FAST_INTERVAL, AI_CFG_INTERVAL, AI_PROBE_INTERVAL))
+    last = {"cfg": 0, "probe": 0}
+    while True:
+        t0 = time.time()
+        for fn in (ai_check_agent,):
+            try: fn()
+            except Exception: log("ai_check error:\n" + traceback.format_exc())
+        if t0 - last["cfg"] >= AI_CFG_INTERVAL:
+            last["cfg"] = t0
+            for fn in (ai_check_entra, ai_check_gateway_config):
+                try: fn()
+                except Exception: log("ai_check error:\n" + traceback.format_exc())
+        if t0 - last["probe"] >= AI_PROBE_INTERVAL:
+            last["probe"] = t0
+            try: ai_probe_inference()
+            except Exception: log("ai_probe error:\n" + traceback.format_exc())
+        dt = AI_FAST_INTERVAL - (time.time() - t0)
+        if dt > 0: time.sleep(dt)
+
+def _age_note(st, interval):
+    if not st.get("ts"): return None
+    age = time.time() - st["ts"]
+    return "stale (%ds old)" % age if age > interval * 3 else None
+
+def merge_ai_chain(nodes, links):
+    ag, en, gc, pr = _ai_get("agent"), _ai_get("entra"), _ai_get("gwcfg"), _ai_get("probe")
+    hk = nodes.get("pavm-hk", {})
+
+    # AI Agent (Ubuntu XF-Ubuntu, Streamlit)
+    if not ag:
+        nodes["aiagent"] = {"status": "unknown", "note": "first check pending"}
+    else:
+        nd = {"status": "up" if ag.get("ok") else "down",
+              "metrics": [["Health", "ok" if ag.get("ok") else "fail"], ["RTT", "%s ms" % ag.get("latency_ms", "—")]]}
+        if ag.get("error"): nd["error"] = ag["error"]
+        if _age_note(ag, AI_FAST_INTERVAL): nd["stale"] = True
+        nodes["aiagent"] = nd
+
+    # Entra ID
+    if not en:
+        nodes["entra"] = {"status": "unknown", "note": "first check pending"}
+    else:
+        nd = {"status": "up" if en.get("ok") else "down",
+              "metrics": [["OIDC", "ok" if en.get("ok") else "fail"], ["Device code", "yes" if en.get("device_flow") else "—"],
+                          ["RTT", "%s ms" % en.get("latency_ms", "—")]]}
+        if en.get("error"): nd["error"] = en["error"]
+        nodes["entra"] = nd
+
+    # AI Gateway: active probe decides, config adds context
+    gw = {"metrics": []}
+    if pr.get("configured"):
+        gw["status"] = "up" if pr.get("gw_ok") else "down"
+        if pr.get("gw_ok") and pr.get("airs_verdict") == "block": gw["status"] = "warn"
+        gw["metrics"].append(["Probe", "HTTP %s · %s ms" % (pr.get("http", "—"), pr.get("latency_ms", "—"))])
+        if pr.get("airs_verdict"): gw["metrics"].append(["AIRS scan", pr["airs_verdict"]])
+        if pr.get("error") and not pr.get("gw_ok"): gw["error"] = pr["error"]
+        elif pr.get("error"): gw["note"] = pr["error"]
+        gw["probe_at"] = datetime.fromtimestamp(pr["ts"], TZ).strftime("%H:%M:%S")
+    elif gc:
+        gw["status"] = "up" if gc.get("ok") else "warn"
+        gw["note"] = "config check only — active probe not configured (AIGW_PROBE_KEY)"
+    else:
+        gw["status"] = "unknown"; gw["note"] = "first check pending"
+    if gc.get("error"):
+        gw.setdefault("note", gc["error"])
+    elif gc:
+        gw["metrics"].append(["Integration", "%s · %s" % (gc.get("integration_status"), gc.get("auth_type"))])
+        gw["config"] = {k: gc.get(k) for k in ("integration", "integration_status", "auth_type", "region", "provider", "provider_status", "updated")}
+    nodes["aigw"] = gw
+
+    # Bedrock: only an end-to-end probe can prove it
+    if pr.get("configured") and pr.get("bedrock_ok") is True:
+        nodes["bedrock"] = {"status": "up", "metrics": [["Model", "Claude Haiku 4.5"], ["Tokens", str(pr.get("tokens") or "—")], ["Region", gc.get("region") or "us-east-1"]]}
+    elif pr.get("configured") and pr.get("bedrock_ok") is False:
+        nodes["bedrock"] = {"status": "down", "error": pr.get("error") or "Bedrock error"}
+    else:
+        nodes["bedrock"] = {"status": "inferred", "note": "not verified end-to-end (probe %s)" % ("blocked/failed" if pr.get("configured") else "not configured")}
+
+    # Prisma AIRS: inline prompt/response scan performed by the AI Gateway (seen in the probe's hook_results)
+    pa = pr.get("airs") or {}
+    if pr.get("configured") and (pr.get("airs_verdict") or pa):
+        nodes["airs"] = {"status": "warn" if pr.get("airs_verdict") == "block" else "up",
+                         "metrics": [["Prompt", pr.get("airs_verdict") or "—"], ["Response", pa.get("resp_verdict") or "—"],
+                                     ["Scan", "%s ms" % pa.get("ms", "—")]],
+                         "note": "Inline AIRS scan in the AI Gateway · profile %s · last verdict %s/%s" % (
+                             pa.get("profile") or "?", pa.get("action") or "?", pa.get("category") or "?")}
+    links["ai-airs"] = {"tunnel": "up" if (nodes.get("airs") or {}).get("status") in ("up", "warn") and pr.get("configured") else "unknown"}
+
+    up = lambda n: (nodes.get(n) or {}).get("status") in ("up", "warn")
+    links["ai-access"] = {"tunnel": "up" if up("aiagent") else "down"}
+    links["ai-login"]  = {"tunnel": "up" if up("entra") else "down"}
+    links["ai-lan"]    = {"tunnel": "up" if (up("aiagent") and hk.get("status") in ("up", "warn")) else "down"}
+    links["ai-egress"] = {"tunnel": "up" if up("aigw") else ("unknown" if nodes["aigw"]["status"] == "unknown" else "down")}
+    bs = nodes["bedrock"]["status"]
+    links["ai-bedrock"] = {"tunnel": "up" if bs == "up" else ("down" if bs == "down" else "unknown")}
 
 def write_atomic(snap):
     tmp = STATUS_FILE + ".tmp"
@@ -707,4 +1016,5 @@ if __name__ == "__main__":
             pass
     t = threading.Thread(target=poll_loop, daemon=True)
     t.start()
+    threading.Thread(target=ai_loop, daemon=True).start()
     serve()

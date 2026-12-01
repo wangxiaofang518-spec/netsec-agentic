@@ -1,0 +1,21 @@
+{
+  "policy": {
+    "_meta": {
+      "note": "2026-12-01 unified 7d retention for traffic/threat/system/other/globalprotect (disk ~1.7GB/day)"
+    },
+    "phases": {
+      "hot": {
+        "min_age": "0ms",
+        "actions": {}
+      },
+      "delete": {
+        "min_age": "7d",
+        "actions": {
+          "delete": {
+            "delete_searchable_snapshot": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -18,8 +18,24 @@
     'sc-aws-hk': 'scvm',
     'sc-aws-sg': 'aws-sg',
     'rn-azure-cn': 'gpgw',
-    'rn-alibaba': 'aivm'
+    'rn-alibaba': 'aivm',
+    // 2026-12-01 AI agent workflow (Azure HK) — packets show the agent's request path
+    'rn-azure-hk': 'pavm-hk',
+    'ai-access': 'aiagent',
+    'ai-login': 'entra',
+    'ai-lan': 'pavm-hk',
+    'ai-egress': 'pavm-hk',
+    'ai-airs': 'aigw',
+    'ai-bedrock': 'pavm-hk',
+    // 2026-12-01 syslog feeds → ELK: one-way packets toward ELK in the log colour
+    'syslog-gpgw': 'gpgw',
+    'syslog-scvm': 'scvm',
+    'syslog-sg': 'aws-sg',
+    'syslog-prisma': 'prisma'
   };
+  // one-way links (logs only flow to ELK): fixed gentle tier, no return packets
+  var ONE_WAY = { 'syslog-gpgw': 1, 'syslog-scvm': 1, 'syslog-sg': 1, 'syslog-prisma': 1 };
+  var LOG_TIER = { name: 'log', fwd: 3, rev: 0, dur: 3.2, op: 0.95 };
   var STORE_KEY = 'topoFlowEnabled';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var enabled = (function () {
@@ -72,9 +88,13 @@
   }
 
   function buildFlow(line, tier) {
-    var x1 = +line.getAttribute('x1'), y1 = +line.getAttribute('y1');
-    var x2 = +line.getAttribute('x2'), y2 = +line.getAttribute('y2');
-    var d = 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2;
+    var d;
+    if (line.tagName.toLowerCase() === 'path') d = line.getAttribute('d');   // polyline links (ai-egress)
+    else {
+      var x1 = +line.getAttribute('x1'), y1 = +line.getAttribute('y1');
+      var x2 = +line.getAttribute('x2'), y2 = +line.getAttribute('y2');
+      d = 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2;
+    }
     var color = line.getAttribute('stroke') || '#ffffff';
     var g = document.createElementNS(SVGNS, 'g');
     g.setAttribute('class', 'flow');
@@ -97,7 +117,7 @@
     if (!enabled || reduceMotion) { clearFlows(); return; }
     var links = snap.links || {}, nodes = snap.nodes || {};
     Object.keys(FLOW_LINKS).forEach(function (lid) {
-      var line = document.querySelector('line[data-link="' + lid + '"]');
+      var line = document.querySelector('line[data-link="' + lid + '"],path[data-link="' + lid + '"]');
       if (!line) return;
       var lk = links[lid] || {};
       var healthy = lk.tunnel === 'up' &&
@@ -110,7 +130,7 @@
         return;
       }
       var nd = nodes[FLOW_LINKS[lid]] || {};
-      var tier = tierFor(nd.traffic_bps);
+      var tier = ONE_WAY[lid] ? LOG_TIER : tierFor(nd.traffic_bps);
       var sig = tier.name;
       if (existing && line.getAttribute('data-flow-sig') === sig) return; // 档位未变：不重建，动画不跳变
       if (existing) existing.remove();

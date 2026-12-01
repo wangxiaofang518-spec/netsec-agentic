@@ -6,8 +6,9 @@
     "settings": {
       "index": {
         "lifecycle": {
-          "name": "panos-ilm-30d"
-        }
+          "name": "panos-ilm-7d"
+        },
+        "number_of_replicas": "0"
       }
     },
     "mappings": {
