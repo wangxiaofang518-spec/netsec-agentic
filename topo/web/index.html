@@ -302,11 +302,11 @@
            node anchors: prisma 650-1120 / 375-920 (cx885)  scvm 120-460/470-670  aws-sg 120-480/240-412
            dc-hk 140-440/730-872  dc-sg 120-420/84-226  gpgw 1250-1650/110-410  aivm 1250-1650/730-1000 -->
       <g data-layer="data">
-        <line data-link="sc-aws-hk" x1="460" y1="580" x2="650" y2="490" stroke="var(--sc)" stroke-width="3"/>
-        <line data-link="sc-aws-sg" x1="480" y1="400" x2="650" y2="410" stroke="var(--sc)" stroke-width="3"/>
+        <line data-link="sc-aws-hk" x1="460" y1="560" x2="650" y2="560" stroke="var(--sc)" stroke-width="3"/>
+        <line data-link="sc-aws-sg" x1="480" y1="380" x2="650" y2="380" stroke="var(--sc)" stroke-width="3"/>
         <line x1="270" y1="240" x2="270" y2="178" stroke="var(--lan)" stroke-width="2.4"/>
-        <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="460" stroke="var(--rn)" stroke-width="3"/>
-        <line data-link="rn-alibaba" x1="1250" y1="700" x2="1120" y2="570" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
+        <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="330" stroke="var(--rn)" stroke-width="3"/>
+        <line data-link="rn-alibaba" x1="1250" y1="700" x2="1120" y2="700" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
         <line x1="290" y1="670" x2="290" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
       </g>
 
@@ -327,10 +327,10 @@
 
       <!-- ==== wire labels ==== -->
       <g class="wlabel" data-layer="data">
-        <g transform="translate(555,565)"><rect x="-82" y="-12" width="164" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65533</text></g>
-        <g transform="translate(565,372)"><rect x="-72" y="-12" width="144" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65534</text></g>
-        <g transform="translate(1185,430)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
-        <g transform="translate(1185,662)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
+        <g transform="translate(555,538)"><rect x="-82" y="-12" width="164" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65533</text></g>
+        <g transform="translate(565,358)"><rect x="-72" y="-12" width="144" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65534</text></g>
+        <g transform="translate(1185,310)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
+        <g transform="translate(1185,680)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
         <g transform="translate(360,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
         <g transform="translate(340,209)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
@@ -345,8 +345,7 @@
       <!-- ==== 2026-12-01 AI Agent workflow (Azure HK): user → Entra → agent → PAVM-HK → RN → Prisma JP → AI Gateway ⇄ AIRS → Bedrock ==== -->
       <g data-layer="ai">
         <line data-link="rn-azure-hk" x1="1075" y1="1020" x2="1075" y2="850" stroke="var(--rn)" stroke-width="3"/>
-        <line data-link="ai-access" x1="370" y1="1060" x2="460" y2="1068" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
-        <line data-link="wb-access" x1="370" y1="1115" x2="460" y2="1200" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="ai-access" x1="370" y1="1070" x2="460" y2="1070" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
         <line data-link="ai-login" x1="230" y1="1127" x2="230" y2="1190" stroke="#22d3ee" stroke-width="2.6" stroke-dasharray="6 4"/>
         <line data-link="ai-lan" x1="780" y1="1078" x2="820" y2="1078" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
         <line data-link="wb-lan" x1="780" y1="1208" x2="820" y2="1208" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
@@ -894,8 +893,8 @@ let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTim
 </script>
 <script src="auth-guard.js?v=1"></script>
 <script src="topo-live.js?v=30"></script>
-<script src="topo-flow.js?v=30"></script>
+<script src="topo-flow.js?v=31"></script>
 <script src="agent-chat.js?v=30"></script>
-<script src="agent-insights.js?v=30"></script>
+<script src="agent-insights.js?v=31"></script>
 </body>
 </html>

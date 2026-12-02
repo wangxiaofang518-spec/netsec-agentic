@@ -779,7 +779,6 @@ def merge_ai_chain(nodes, links):
     links["ai-login"]  = {"tunnel": "up" if up("entra") else "down"}
     links["ai-lan"]    = {"tunnel": "up" if (up("aiagent") and hk.get("status") in ("up", "warn")) else "down"}
     wb_up = (nodes.get("workbuddy") or {}).get("status") == "up"
-    links["wb-access"] = {"tunnel": "up" if wb_up else "unknown"}     # idle desktop app is not a fault
     links["wb-lan"]    = {"tunnel": "up" if (wb_up and hk.get("status") in ("up", "warn")) else "unknown"}
     links["ai-egress"] = {"tunnel": "up" if up("aigw") else ("unknown" if nodes["aigw"]["status"] == "unknown" else "down")}
     bs = nodes["bedrock"]["status"]

@@ -31,7 +31,6 @@
     'ai-access': { label: 'AI agent web UI :8501 (XF-Ubuntu)', node: 'aiagent' },
     'ai-login': { label: 'AI agent sign-in via Microsoft Entra ID', node: 'entra' },
     'ai-lan': { label: 'AI agent 10.88.1.9 → PAVM300-HongKong inside', node: 'pavm-hk' },
-    'wb-access': { label: 'Employee → WorkBuddy desktop agent (Windows)', node: 'workbuddy' },
     'wb-lan': { label: 'WorkBuddy (Windows) → PAVM300-HongKong inside', node: 'pavm-hk' },
     'ai-egress': { label: 'Prisma Access JP egress → AI Gateway', node: 'aigw' },
     'ai-airs': { label: 'AI Gateway ⇄ Prisma AIRS inline scan', node: 'airs' },
