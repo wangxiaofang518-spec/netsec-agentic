@@ -124,6 +124,7 @@
   .node.gpflat h3 small{font-weight:600;color:#fbbf24;font-size:12px}
   .node.gpflat .live{display:none}
   .node.compact .live{display:none}
+  .node .kv img.pb{width:16px;height:16px;vertical-align:-3px;margin-right:5px}   /* Prisma Browser mark in the Employee card */
   .pill{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:10px;background:#0d1526;border:1px solid var(--line);color:var(--muted);margin:2px 3px 0 0}
   /* LIVE status LED */
   .stled{width:10px;height:10px;border-radius:50%;flex:none;margin-left:auto;background:var(--unknown)}
@@ -484,7 +485,7 @@
     </div>
     <div class="node cloudy" style="left:90px;top:1015px;width:280px;height:112px" data-id="ai-user" data-layer="ai">
       <h3>👤 Employee <span class="tag" style="background:#7c3aed">Step 1</span></h3>
-      <div class="kv">Browser → AI agent (web)</div>
+      <div class="kv"><img class="pb" src="assets/prisma-browser.svg" alt="Prisma Browser"><b>Prisma Browser</b> → AI agent (web)</div>
       <div class="kv note">Azure NSG source allow-list</div>
     </div>
     <div class="node cloudy" style="left:90px;top:1190px;width:330px;height:165px" data-id="entra" data-layer="ai">
@@ -614,7 +615,7 @@ const DETAILS = {
   aiagent:{title:"AI Agent · Ubuntu (web)",role:"Self-built Entra-ID-gated web agent (Streamlit) → Prisma AIRS AI Gateway → AWS Bedrock",html:`
     <h4>Host</h4><ul><li>Ubuntu <code>10.88.1.9/24</code> behind PAVM300-HongKong · SSH via <code>203.0.113.26:22322</code> · app <code>~/ai-agent-poc/app.py</code></li></ul>
     <h4>Workflow</h4><ol>
-      <li>Employee opens the agent (<code>:8501</code>, Azure NSG allow-list)</li>
+      <li>Employee opens the agent in <b>Prisma Browser</b> (<code>:8501</code>, Azure NSG allow-list)</li>
       <li>MSAL device-code sign-in against Microsoft Entra ID (MFA) → id_token → signed 1-hour session</li>
       <li>Each prompt leaves via PAVM300-HongKong inside <code>10.88.1.4</code></li>
       <li>IPsec RN To-AzureHongKong → Prisma Access Tokyo</li>
@@ -636,7 +637,7 @@ const DETAILS = {
       <li>Auth: Bedrock API key stored in the gateway integration (account <aws-account>)</li>
       <li>2026-12-01: Claude 3 Haiku / 3.5 Haiku / Sonnet 4 have reached end of life on Bedrock</li>
       <li>Status is only "up" when the end-to-end probe gets a completion back</li></ul>`},
-  "ai-user":{title:"Employee",role:"AI agent user",html:`<ul><li>Opens the agent in a browser; access restricted by the Azure NSG allow-list; identity proven by Entra ID sign-in</li></ul>`},
+  "ai-user":{title:"Employee",role:"AI agent user · web access through Palo Alto Networks Prisma Browser",html:`<ul><li>Opens the self-built web agent in <b>Prisma Browser</b> (Palo Alto Networks secure enterprise browser) — browser-level controls such as data-loss prevention, copy/paste/upload restrictions and session visibility apply to the AI web session</li><li>Access to the agent is restricted by the Azure NSG allow-list; identity is proven by the Entra ID device-code sign-in (step 2)</li><li>WorkBuddy is a local desktop app and is not reached through the browser</li></ul>`},
   prisma:{title:"Prisma Access (SASE)",role:"Secure Access Service Edge · the network & security hub of the entire architecture",html:`
     <h4>Zero Trust Platform — ZTNA 2.0</h4><ul>
       <li><b>ZTNA 2.0</b> — secure, least-privileged access to all applications; eliminates implicit trust and reduces the attack surface without the complexity of traditional VPNs.</li></ul>
@@ -853,7 +854,7 @@ function askActions(id){
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={'pavm-hk':'assets/strata-ngfw.png','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png','ai-user':'assets/prisma-browser.svg','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
