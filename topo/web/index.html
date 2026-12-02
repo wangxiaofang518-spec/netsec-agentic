@@ -304,7 +304,7 @@
       <g data-layer="data">
         <line data-link="sc-aws-hk" x1="460" y1="580" x2="650" y2="560" stroke="var(--sc)" stroke-width="3"/>
         <line data-link="sc-aws-sg" x1="480" y1="400" x2="650" y2="480" stroke="var(--sc)" stroke-width="3"/>
-        <line x1="290" y1="240" x2="284" y2="226" stroke="var(--lan)" stroke-width="2.4"/>
+        <line x1="270" y1="240" x2="270" y2="166" stroke="var(--lan)" stroke-width="2.4"/>
         <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="530" stroke="var(--rn)" stroke-width="3"/>
         <line data-link="rn-alibaba" x1="1250" y1="830" x2="1120" y2="640" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
         <line x1="290" y1="670" x2="290" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
@@ -332,6 +332,7 @@
         <g transform="translate(1195,520)"><rect x="-70" y="-12" width="140" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
         <g transform="translate(1185,760)"><rect x="-70" y="-12" width="140" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
         <g transform="translate(360,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
+        <g transform="translate(340,203)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
       <g class="wlabel" data-layer="gp">
         <g transform="translate(1545,432)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.8</text></g>
@@ -425,17 +426,17 @@
     </div>
 
     <div class="node" style="left:140px;top:730px;width:300px;height:142px" data-id="dc-hk">
-      <h3>🖥 Data Center (HK)</h3>
+      <h3><img class="ico" src="assets/aws-cloud-logo-dark.svg" alt="AWS">Data Center (HK) <span class="tag" style="background:#232F3E;border:1px solid #FF9900">AWS Hong Kong</span></h3>
       <div class="kv">Internal servers <b>172.172.0.0/16</b></div>
       <div class="kv">incl. 172.172.200.0/24 · 172.172.201.0/24</div>
       <div class="kv note">Forwarded via scvm-aws-hk e1/2 (172.172.101.1)</div>
     </div>
 
-    <div class="node" style="left:120px;top:84px;width:300px;height:142px" data-id="dc-sg">
-      <h3>🖥 Data Center (SG)</h3>
+    <div class="node" style="left:120px;top:24px;width:300px;height:142px" data-id="dc-sg">
+      <h3><img class="ico" src="assets/aws-cloud-logo-dark.svg" alt="AWS">Data Center (SG) <span class="tag" style="background:#232F3E;border:1px solid #FF9900">AWS Singapore</span></h3>
       <div class="kv">Internal servers <b>172.31.0.0/16</b></div>
       <div class="kv">plus 10.188.241.0/24 (multiple subnets)</div>
-      <div class="kv note">Forwarded via scvm-aws-sg</div>
+      <div class="kv note">Forwarded via scvm-aws-sg e1/2 (172.31.2.248)</div>
     </div>
 
     <div class="node" style="left:1250px;top:110px;width:400px;height:300px" data-id="gpgw">
@@ -856,7 +857,7 @@ function askActions(id){
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={'pavm-hk':'assets/strata-ngfw.png',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
