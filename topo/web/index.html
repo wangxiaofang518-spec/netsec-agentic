@@ -358,7 +358,7 @@
         <g transform="translate(415,1050)"><rect x="-30" y="-12" width="60" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">:8501</text></g>
         <g transform="translate(255,1160)"><rect x="-92" y="-12" width="184" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Device-code sign-in · MFA</text></g>
         <g transform="translate(950,985)"><rect x="-118" y="-12" width="236" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureHongKong · eBGP AS65532</text></g>
-        <g transform="translate(1238,965)"><rect x="-112" y="-12" width="224" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">JP egress 198.51.100.10</text></g>
+        <g transform="translate(1238,965)"><rect x="-112" y="-12" width="224" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Prisma Access JP egress</text></g>
         <g transform="translate(1440,1188)"><rect x="-78" y="-12" width="156" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Inline prompt/response scan</text></g>
       </g>
       <g class="wstep" data-layer="ai">
@@ -401,7 +401,7 @@
       </div>
       <div class="hub-src">Inline deep learning · Precision AI · Palo Alto Networks global figures</div>
       <div class="hub-net">
-        <div><b>PoP</b> Tokyo ap-northeast-1 · <b>Service IP</b> 198.51.100.10 · <b>Infra LB</b> 192.168.255.6</div>
+        <div><b>PoP</b> Tokyo ap-northeast-1 · <b>Infra LB</b> 192.168.255.6</div>
         <div><b>SC BGP</b> 10.101.234.1 / .11 · <b>RN BGP</b> 192.168.255.1 ·
           <span class="pill" style="border-color:var(--sc);color:var(--sc)">SC ×2</span><span class="pill" style="border-color:var(--rn);color:var(--rn)">RN ×3</span><span class="pill" style="border-color:var(--gp);color:var(--gp)">GP ×2</span></div>
       </div>
@@ -443,7 +443,7 @@
       <div class="kv"><b>Dual VR</b>: default-vr + corp-vr</div>
       <div class="kv"><b>e1/1</b> untrust 10.1.1.50 · <b>e1/2</b> trust 10.1.2.50</div>
       <div class="kv"><b>e1/3</b> corp-outside 10.1.20.4 (corp-vr)</div>
-      <div class="kv"><b>tunnel.10</b> → Prisma RN To-AzureChina · 198.51.100.10</div>
+      <div class="kv"><b>tunnel.10</b> → Prisma RN To-AzureChina</div>
       <div class="kv">BGP 192.168.66.1 ⇄ 192.168.255.1 (AS65531) · <b>single IPsec tunnel to SASE</b></div>
       <div class="kv"><b>tunnel.8</b> GP gateway 10.230.188.1/24 (corp-vr)</div>
     </div>
@@ -467,7 +467,7 @@
 
     <div class="node" style="left:715px;top:60px;width:340px;height:190px" data-id="elk" data-layer="log">
       <h3><img class="ico wide" src="assets/elastic-logo-white.svg" alt="Elastic">ELK Log Analytics <span class="tag" style="background:#475569">Log</span></h3>
-      <div class="sub">203.0.113.10:3333 · Docker Compose</div>
+      <div class="sub">Alibaba Cloud Shanghai · Docker Compose</div>
       <div class="kv"><b>Listeners</b> UDP 514 · TCP 6514(TLS) · TCP 5044</div>
       <div class="kv"><b>Components</b> Elasticsearch · Logstash · Kibana · Portkey-GW</div>
       <div class="kv"><b>Indices</b> panos-traffic/threat/system + *-sls-*</div>
@@ -512,9 +512,9 @@
       <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">PAVM300-HongKong <span class="tag" style="background:var(--rn)">RN · AI egress</span></h3>
       <div class="sub">Azure HK · PA-VM VM-300 · PAN-OS <b>12.2.4-h3</b></div>
       <div class="kv"><b>e1/1</b> outside 10.88.2.4 · <b>e1/2</b> inside 10.88.1.4</div>
-      <div class="kv"><b>tunnel.1</b> 192.168.99.1/30 → <b>198.51.100.10</b></div>
+      <div class="kv"><b>tunnel.1</b> 192.168.99.1/30 → <b>Prisma RN (JP)</b></div>
       <div class="kv"><b>BGP</b> AS65532 ⇄ 192.168.255.1 · adv 10.88.1.0/24</div>
-      <div class="kv note">Mgmt 203.0.113.25 · IKE ID 203.0.113.26</div>
+      <div class="kv note">Mgmt / public IPs: click for details</div>
     </div>
     <div class="node cloudy" style="left:1220px;top:995px;width:280px;height:170px" data-id="aigw" data-layer="ai">
       <h3><img class="ico" src="assets/prisma-airs.png" alt="Prisma AIRS">AI Gateway <span class="tag" style="background:#7c3aed">SaaS</span></h3>

@@ -132,6 +132,18 @@
 - 你能查的：PAVM300-HongKong（`mcp__panos-pavm-hk__*`：隧道/BGP/路由/会话 source 10.88.1.9）、Prisma RN 配置（scm）。AI Gateway / Entra / Ubuntu 你**没有工具**，其状态以拓扑 collector 为准（status.json：aiagent/entra/aigw/bedrock）。
 - 已知历史故障（2026-12-01 已修）：Bedrock 403 "security token invalid"=gateway 集成的旧 IAM key 失效（已改 Bedrock API key）；404 "end of its life"=Claude 3 Haiku 下线（已换 Haiku 4.5）；AIRS 会把极短英文提示误判 source_code 拦截（446 hooks_failed）。
 
+### 1.2) ★平台公网地址表（拓扑图上**不显示**公网 IP——用户问到时以此表为准直接回答，不要去设备上猜）
+| 对象 | 公网地址 | 说明 |
+|---|---|---|
+| Prisma Access 东京 SPN（RN/SC 对端 + **互联网出口**） | **198.51.100.10** | AI agent / WorkBuddy / netsec 服务器经 RN 出网的公网出口 IP；gpgw、aivm、PAVM300-HongKong 的 IPsec 对端 |
+| **ELK / netsec 平台服务器**（阿里云上海） | **203.0.113.10** | SSH 端口 3333；拓扑页面内网 http://10.199.3.47:8080（仅 VPC 内）。注意：ELK 里日志的 `host.ip=10.199.3.46` 是日志经 aivm e1/3（AI-Apps）SNAT 后的源地址，**不是** ELK 的公网 IP |
+| PAVM300-HongKong 管理口 | **203.0.113.25** | Azure 公网 IP（设备 `show system info` 里 public-ip 显示 unknown 是 Azure 的正常现象） |
+| PAVM300-HongKong 业务公网 / IKE ID | **203.0.113.26** | outside e1/1 的 Azure 公网 IP；同时 DNAT：:22322→Ubuntu SSH、:8501→AI agent |
+| sase-external-gw 管理口 | 203.0.113.21 | Azure China |
+| scvm-aws-hk / scvm-aws-sg 管理口 | 203.0.113.22 / 203.0.113.23 | AWS |
+| aivm-alibaba 管理口 | 203.0.113.24 | 阿里云 |
+| Prisma SC 对端 HK / SG | 198.51.100.11 / 198.51.100.12 | Service Connection IPsec 对端 |
+
 ### 2) Prisma Access（SASE 云）
 - **PoP**：SPN `asia-northeast-<spn>`（东京），service IP `198.51.100.10`，loopback 192.168.255.6，骨干 BGP **AS65534**，backbone=asymmetric-routing-only + withdraw_static_route=true。
 - **Service Connection ×2**（连 AWS 数据中心边缘）：`TO-AWS-HongKong`(hong-kong / peer 6.6.6.6 / AS65533 / local 10.101.234.1) · `TO-AWS-Singapore`(ap-southeast-1 / peer 5.5.5.5 / AS65535 / local 10.101.234.11)。
