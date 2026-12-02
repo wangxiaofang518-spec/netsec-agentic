@@ -304,7 +304,7 @@
       <g data-layer="data">
         <line data-link="sc-aws-hk" x1="460" y1="580" x2="650" y2="560" stroke="var(--sc)" stroke-width="3"/>
         <line data-link="sc-aws-sg" x1="480" y1="400" x2="650" y2="480" stroke="var(--sc)" stroke-width="3"/>
-        <line x1="270" y1="240" x2="270" y2="166" stroke="var(--lan)" stroke-width="2.4"/>
+        <line x1="270" y1="240" x2="270" y2="178" stroke="var(--lan)" stroke-width="2.4"/>
         <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="530" stroke="var(--rn)" stroke-width="3"/>
         <line data-link="rn-alibaba" x1="1250" y1="830" x2="1120" y2="640" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
         <line x1="290" y1="670" x2="290" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
@@ -332,7 +332,7 @@
         <g transform="translate(1195,520)"><rect x="-70" y="-12" width="140" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
         <g transform="translate(1185,760)"><rect x="-70" y="-12" width="140" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
         <g transform="translate(360,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
-        <g transform="translate(340,203)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
+        <g transform="translate(340,209)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
       <g class="wlabel" data-layer="gp">
         <g transform="translate(1545,432)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.8</text></g>
@@ -425,18 +425,16 @@
       <div class="kv note">Role: Prisma SC termination → SG DC 172.31.0.0/16</div>
     </div>
 
-    <div class="node" style="left:140px;top:730px;width:300px;height:142px" data-id="dc-hk">
+    <div class="node" style="left:140px;top:730px;width:300px;height:118px" data-id="dc-hk">
       <h3><img class="ico" src="assets/aws-cloud-logo-dark.svg" alt="AWS">Data Center (HK) <span class="tag" style="background:#232F3E;border:1px solid #FF9900">AWS Hong Kong</span></h3>
-      <div class="kv">Internal servers <b>172.172.0.0/16</b></div>
-      <div class="kv">incl. 172.172.200.0/24 · 172.172.201.0/24</div>
-      <div class="kv note">Forwarded via scvm-aws-hk e1/2 (172.172.101.1)</div>
+      <div class="kv">Servers <b>172.172.0.0/16</b> · .200.0/24 · .201.0/24</div>
+      <div class="kv note">via scvm-aws-hk e1/2 (172.172.101.1)</div>
     </div>
 
-    <div class="node" style="left:120px;top:24px;width:300px;height:142px" data-id="dc-sg">
+    <div class="node" style="left:120px;top:60px;width:300px;height:118px" data-id="dc-sg">
       <h3><img class="ico" src="assets/aws-cloud-logo-dark.svg" alt="AWS">Data Center (SG) <span class="tag" style="background:#232F3E;border:1px solid #FF9900">AWS Singapore</span></h3>
-      <div class="kv">Internal servers <b>172.31.0.0/16</b></div>
-      <div class="kv">plus 10.188.241.0/24 (multiple subnets)</div>
-      <div class="kv note">Forwarded via scvm-aws-sg e1/2 (172.31.2.248)</div>
+      <div class="kv">Servers <b>172.31.0.0/16</b> · 10.188.241.0/24</div>
+      <div class="kv note">via scvm-aws-sg e1/2 (172.31.2.248)</div>
     </div>
 
     <div class="node" style="left:1250px;top:110px;width:400px;height:300px" data-id="gpgw">
@@ -529,7 +527,7 @@
       <div class="kv"><b>Inline scan</b> · openrouter-security-profile</div>
       <div class="kv note">Prompt injection · DLP · malicious code/URL · toxic</div>
     </div>
-    <div class="node cloudy" style="left:1540px;top:1085px;width:170px;height:170px" data-id="bedrock" data-layer="ai">
+    <div class="node cloudy" style="left:1540px;top:1085px;width:170px;height:190px" data-id="bedrock" data-layer="ai">
       <h3><img class="ico" src="assets/aws-bedrock.svg" alt="Amazon Bedrock">AWS Bedrock</h3>
       <div class="kv"><b>us-east-1</b></div>
       <div class="kv">Claude Haiku 4.5</div>
