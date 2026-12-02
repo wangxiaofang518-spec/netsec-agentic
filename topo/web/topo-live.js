@@ -28,7 +28,7 @@
   var STATE_CLASS = {
     up: 'st-up', down: 'st-down', warn: 'st-warn',
     unknown: 'st-unknown', static: 'st-static',
-    inferred: 'st-warn', receiving: 'st-up'
+    inferred: 'st-warn', receiving: 'st-up', idle: 'st-static'
   };
 
   // ---------- helpers ----------
@@ -129,7 +129,7 @@
     if (STATIC_NODES[id] && nd.status === 'static')
       return '<div class="livebox"><span class="lg" style="background:var(--static);opacity:.5"></span>Static component · no live data source</div>';
 
-    var color = ({ up: 'var(--up)', down: 'var(--down)', warn: 'var(--warn)', inferred: 'var(--warn)', unknown: 'var(--unknown)' })[nd.status] || 'var(--unknown)';
+    var color = ({ up: 'var(--up)', down: 'var(--down)', warn: 'var(--warn)', inferred: 'var(--warn)', unknown: 'var(--unknown)', idle: 'var(--static)' })[nd.status] || 'var(--unknown)';
     var rows = [];
     rows.push('<span class="lg" style="background:' + color + '"></span><b>Status: ' + esc(nd.status || 'unknown') + '</b>' + (nd.stale ? ' <span style="color:var(--warn)">(stale)</span>' : ''));
     if (nd.error) rows.push('<div>Collection error: <code>' + esc(nd.error) + '</code></div>');

@@ -618,12 +618,61 @@ def ai_probe_inference():
     except Exception as e:
         _ai_put("probe", {"configured": True, "gw_ok": False, "bedrock_ok": None, "error": "gateway unreachable (%s)" % type(e).__name__})
 
+# ---- AI endpoints activity (2026-12-02): Ubuntu web agent + Windows WorkBuddy, no agent on the hosts ----
+AI_AGENT_IP   = os.environ.get("AI_AGENT_IP", "10.88.1.9")
+WORKBUDDY_IP  = os.environ.get("WORKBUDDY_IP", "10.88.1.6")
+AIGW_HOSTNAME = os.environ.get("AIGW_HOSTNAME", "aigw.portkey.ai")
+
+def _aigw_ips():
+    import socket
+    try:
+        return sorted({a[4][0] for a in socket.getaddrinfo(AIGW_HOSTNAME, 443, socket.AF_INET)})
+    except Exception:
+        return []
+
+def _es_ai_activity(ip, gw_ips):
+    """Prisma SLS traffic in ELK: any traffic from ip in 10 min, AI-gateway connections in 1h, last AI call (24h)."""
+    out = {}
+    try:
+        j = es_search("panos-traffic-sls-*", {"size": 0, "query": {"bool": {"filter": [
+                {"term": {"src_ip": ip}}, {"range": {"@timestamp": {"gte": "now-10m"}}}]}}})
+        out["any_10m"] = j["hits"]["total"]["value"]
+        if gw_ips:
+            j = es_search("panos-traffic-sls-*", {"size": 0, "query": {"bool": {"filter": [
+                    {"term": {"src_ip": ip}}, {"terms": {"dst_ip": gw_ips}}, {"range": {"@timestamp": {"gte": "now-24h"}}}]}},
+                    "aggs": {"last": {"max": {"field": "@timestamp"}},
+                             "h1": {"filter": {"range": {"@timestamp": {"gte": "now-1h"}}}}}})
+            out["ai_1h"] = j["aggregations"]["h1"]["doc_count"]
+            v = j["aggregations"]["last"].get("value")
+            out["ai_last"] = datetime.fromtimestamp(v / 1000.0, TZ).strftime("%m-%d %H:%M") if v else None
+    except Exception as e:
+        out["es_error"] = str(e)[:80]
+    return out
+
+def ai_check_endpoints():
+    gw_ips = _aigw_ips()
+    cfg = DEVICES.get("pavm-hk") or {}
+    key = (os.environ.get(cfg.get("key_env", ""), "") or "").strip()
+    for name, ip in (("ep_agent", AI_AGENT_IP), ("ep_workbuddy", WORKBUDDY_IP)):
+        res = {"ip": ip}
+        if key:
+            try:
+                r = panos_op(cfg["host"], key, "<show><session><all><filter><source>%s</source></filter></all></session></show>" % ip)
+                ents = r.findall(".//entry") if r is not None else []
+                res["sessions"] = len(ents)
+                res["sessions_ai"] = sum(1 for e in ents if (e.findtext("dst") or "") in gw_ips)
+                res["sessions_sase"] = sum(1 for e in ents if (e.findtext("egress") or "").startswith("tunnel"))
+            except Exception as e:
+                res["pavm_error"] = str(e)[:80]
+        res.update(_es_ai_activity(ip, gw_ips))
+        _ai_put(name, res)
+
 def ai_loop():
     log("ai chain loop started: agent %ds / config %ds / probe %ds" % (AI_FAST_INTERVAL, AI_CFG_INTERVAL, AI_PROBE_INTERVAL))
     last = {"cfg": 0, "probe": 0}
     while True:
         t0 = time.time()
-        for fn in (ai_check_agent,):
+        for fn in (ai_check_agent, ai_check_endpoints):
             try: fn()
             except Exception: log("ai_check error:\n" + traceback.format_exc())
         if t0 - last["cfg"] >= AI_CFG_INTERVAL:
@@ -656,6 +705,24 @@ def merge_ai_chain(nodes, links):
         if ag.get("error"): nd["error"] = ag["error"]
         if _age_note(ag, AI_FAST_INTERVAL): nd["stale"] = True
         nodes["aiagent"] = nd
+
+    ea, ew = _ai_get("ep_agent"), _ai_get("ep_workbuddy")
+    if ea and nodes.get("aiagent", {}).get("metrics") is not None:
+        nodes["aiagent"]["metrics"].append(["Last AI call", ea.get("ai_last") or "—"])
+
+    # WorkBuddy (Windows desktop agent): online state inferred from PAVM sessions + Prisma SLS logs
+    if not ew:
+        nodes["workbuddy"] = {"status": "unknown", "note": "first check pending"}
+    else:
+        online = (ew.get("sessions") or 0) > 0 or (ew.get("any_10m") or 0) > 0
+        nodes["workbuddy"] = {
+            "status": "up" if online else "idle",
+            "metrics": [["Host", "online" if online else "idle / off"],
+                        ["Last AI call", ew.get("ai_last") or "—"],
+                        ["AI calls 1h", str(ew.get("ai_1h", "—"))]],
+            "note": "Inferred from PAVM300-HongKong sessions and Prisma Access (SLS) traffic logs — no agent on the Windows host"}
+        if ew.get("pavm_error") and ew.get("es_error"):
+            nodes["workbuddy"]["status"] = "unknown"; nodes["workbuddy"]["error"] = ew["pavm_error"]
 
     # Entra ID
     if not en:
@@ -711,6 +778,9 @@ def merge_ai_chain(nodes, links):
     links["ai-access"] = {"tunnel": "up" if up("aiagent") else "down"}
     links["ai-login"]  = {"tunnel": "up" if up("entra") else "down"}
     links["ai-lan"]    = {"tunnel": "up" if (up("aiagent") and hk.get("status") in ("up", "warn")) else "down"}
+    wb_up = (nodes.get("workbuddy") or {}).get("status") == "up"
+    links["wb-access"] = {"tunnel": "up" if wb_up else "unknown"}     # idle desktop app is not a fault
+    links["wb-lan"]    = {"tunnel": "up" if (wb_up and hk.get("status") in ("up", "warn")) else "unknown"}
     links["ai-egress"] = {"tunnel": "up" if up("aigw") else ("unknown" if nodes["aigw"]["status"] == "unknown" else "down")}
     bs = nodes["bedrock"]["status"]
     links["ai-bedrock"] = {"tunnel": "up" if bs == "up" else ("down" if bs == "down" else "unknown")}

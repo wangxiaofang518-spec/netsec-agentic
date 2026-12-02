@@ -123,6 +123,7 @@
   .node.gpflat h3{margin:0;font-size:13px;white-space:nowrap}
   .node.gpflat h3 small{font-weight:600;color:#fbbf24;font-size:12px}
   .node.gpflat .live{display:none}
+  .node.compact .live{display:none}
   .pill{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:10px;background:#0d1526;border:1px solid var(--line);color:var(--muted);margin:2px 3px 0 0}
   /* LIVE status LED */
   .stled{width:10px;height:10px;border-radius:50%;flex:none;margin-left:auto;background:var(--unknown)}
@@ -343,13 +344,14 @@
       <!-- ==== 2026-12-01 AI Agent workflow (Azure HK): user → Entra → agent → PAVM-HK → RN → Prisma JP → AI Gateway ⇄ AIRS → Bedrock ==== -->
       <g data-layer="ai">
         <line data-link="rn-azure-hk" x1="1075" y1="1110" x2="1075" y2="920" stroke="var(--rn)" stroke-width="3"/>
-        <line data-link="ai-access" x1="370" y1="1160" x2="460" y2="1170" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
-        <line data-link="ai-login" x1="460" y1="1260" x2="420" y2="1300" stroke="#22d3ee" stroke-width="2.6" stroke-dasharray="6 4"/>
-        <line data-link="ai-lan" x1="780" y1="1190" x2="820" y2="1190" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="ai-access" x1="370" y1="1150" x2="460" y2="1158" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="wb-access" x1="370" y1="1205" x2="460" y2="1290" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="ai-login" x1="230" y1="1217" x2="230" y2="1280" stroke="#22d3ee" stroke-width="2.6" stroke-dasharray="6 4"/>
+        <line data-link="ai-lan" x1="780" y1="1168" x2="820" y2="1168" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
+        <line data-link="wb-lan" x1="780" y1="1298" x2="820" y2="1298" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
         <path data-link="ai-egress" d="M1105,920 L1105,1055 L1360,1055 L1360,1085" fill="none" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
         <line data-link="ai-airs" x1="1360" y1="1255" x2="1360" y2="1300" stroke="#22d3ee" stroke-width="2.6"/>
         <line data-link="ai-bedrock" x1="1500" y1="1170" x2="1540" y2="1170" stroke="#22d3ee" stroke-width="2.6" marker-end="url(#ar-ai)"/>
-        <line x1="620" y1="1285" x2="620" y2="1310" stroke="var(--sec)" stroke-width="2" stroke-dasharray="4 4"/>
       </g>
       <g class="wlabel" data-layer="ai">
         <g transform="translate(415,1140)"><rect x="-30" y="-12" width="60" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">:8501</text></g>
@@ -361,7 +363,7 @@
       <g class="wstep" data-layer="ai">
         <g transform="translate(415,1115)"><circle r="12"/><text y="5" text-anchor="middle">1</text></g>
         <g transform="translate(140,1250)"><circle r="12"/><text y="5" text-anchor="middle">2</text></g>
-        <g transform="translate(800,1160)"><circle r="12"/><text y="5" text-anchor="middle">3</text></g>
+        <g transform="translate(800,1233)"><circle r="12"/><text y="5" text-anchor="middle">3</text></g>
         <g transform="translate(820,1075)"><circle r="12"/><text y="5" text-anchor="middle">4</text></g>
         <g transform="translate(1114,1020)"><circle r="12"/><text y="5" text-anchor="middle">5</text></g>
         <g transform="translate(1334,1278)"><circle r="12"/><text y="5" text-anchor="middle">6</text></g>
@@ -494,17 +496,18 @@
       <div class="kv"><b>Tenant</b> <entra-tenant-id></div>
       <div class="kv note">id_token → signed 1h agent session</div>
     </div>
-    <div class="hostgrp" style="left:445px;top:1092px;width:350px;height:362px" data-layer="ai"><span class="ht">XF-UBUNTU HOST · 10.88.1.9</span></div>
-    <div class="node" style="left:460px;top:1110px;width:320px;height:175px" data-id="aiagent" data-layer="ai">
-      <h3>🤖 AI Agent <span class="tag" style="background:#7c3aed">Azure HK</span></h3>
-      <div class="sub">Streamlit :8501 · Ubuntu 10.88.1.9/24</div>
-      <div class="kv"><b>Auth</b> MSAL → Entra ID (step 2)</div>
-      <div class="kv"><b>LLM</b> OpenAI SDK → aigw.portkey.ai</div>
+    <div class="hostgrp" style="left:445px;top:1092px;width:350px;height:362px" data-layer="ai"><span class="ht">AI ENDPOINTS · 2 PLATFORMS · 2 AGENT TYPES</span></div>
+    <div class="node" style="left:460px;top:1108px;width:320px;height:118px" data-id="aiagent" data-layer="ai">
+      <h3><img class="ico" src="assets/ubuntu-cof.png" alt="Ubuntu">Ubuntu · 🤖 AI Agent <span class="tag" style="background:#7c3aed">Web</span></h3>
+      <div class="kv">Self-built web agent · Entra ID sign-in</div>
     </div>
-    <div class="node cloudy" style="left:460px;top:1310px;width:320px;height:132px" data-id="koi" data-layer="sec ai">
+    <div class="node" style="left:460px;top:1238px;width:320px;height:118px" data-id="workbuddy" data-layer="ai">
+      <h3><img class="ico" src="assets/windows-logo.svg" alt="Windows"><img class="ico" src="assets/workbuddy-logo.svg" alt="WorkBuddy">Windows · WorkBuddy <span class="tag" style="background:#0ea5e9">Desktop</span></h3>
+      <div class="kv">Tencent WorkBuddy desktop AI agent</div>
+    </div>
+    <div class="node cloudy compact" style="left:460px;top:1368px;width:320px;height:74px" data-id="koi" data-layer="sec ai">
       <h3>🧩 KOI <span class="tag" style="background:#7c3aed">Endpoint · AES</span></h3>
-      <div class="kv">Endpoint agent on this host · extension / package inventory</div>
-      <div class="kv note">SaaS control plane · 1668 devices</div>
+      <div class="kv note">Endpoint security for the AI endpoints</div>
     </div>
     <div class="node" style="left:820px;top:1110px;width:340px;height:300px" data-id="pavm-hk" data-layer="ai">
       <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">PAVM300-HongKong <span class="tag" style="background:var(--rn)">RN · AI egress</span></h3>
@@ -600,7 +603,18 @@ const DETAILS = {
       <li>SASE side: Remote Network <b>RemoteNetwork-To-AzureHongKong</b> · Tokyo (asia-northeast) · eBGP AS65532 <code>192.168.99.1 ⇄ 192.168.255.1</code></li>
       <li>Advertises <code>10.88.1.0/24</code>; learns the SASE routes (DCs, other RNs) — the agent's Internet egress is the JP node <code>198.51.100.10</code></li>
       <li><i>RemoteNetwork-To-HK-AIRSFW</i> belongs to a different firewall and is intentionally not shown</li></ul>`},
-  aiagent:{title:"AI Agent · XF-Ubuntu",role:"Azure Hong Kong · Entra-ID-gated Streamlit agent → Prisma AIRS AI Gateway → AWS Bedrock",html:`
+  workbuddy:{title:"WorkBuddy · Windows",role:"Tencent WorkBuddy desktop AI agent on Windows (Azure Hong Kong) → same PAVM300-HongKong egress, AI Gateway and model as the web agent",html:`
+    <h4>Workflow</h4><ol>
+      <li>Employee uses the WorkBuddy desktop app on the Windows host (custom model = Prisma AIRS AI Gateway, own gateway API key)</li>
+      <li>No Entra ID step — the desktop agent authenticates to the gateway with its API key</li>
+      <li>Traffic leaves via PAVM300-HongKong; PBF <code>Ubuntu-SASE</code> (non-China destinations) puts it into tunnel.1 → RN To-AzureHongKong → Prisma Access JP</li>
+      <li>AI Gateway → inline Prisma AIRS scan → AWS Bedrock Claude Haiku 4.5</li></ol>
+    <h4>How "online" is detected (no agent on Windows)</h4><ul>
+      <li><b>Host online</b>: sessions from the host in the PAVM300-HongKong session table, or Prisma Access (SLS) traffic logs in ELK in the last 10 min</li>
+      <li><b>Last AI call / AI calls 1h</b>: SLS traffic from the host to <code>aigw.portkey.ai</code></li>
+      <li>Grey "idle" = app closed or host off — not a fault</li></ul>
+    <h4>Notes</h4><ul><li>Agent clients send system prompts + tool schemas; AIRS flags them as <code>source_code</code> — the profile is set to <b>alert</b> for testing (2026-12-02)</li></ul>`},
+  aiagent:{title:"AI Agent · Ubuntu (web)",role:"Self-built Entra-ID-gated web agent (Streamlit) → Prisma AIRS AI Gateway → AWS Bedrock",html:`
     <h4>Host</h4><ul><li>Ubuntu <code>10.88.1.9/24</code> behind PAVM300-HongKong · SSH via <code>203.0.113.26:22322</code> · app <code>~/ai-agent-poc/app.py</code></li></ul>
     <h4>Workflow</h4><ol>
       <li>Employee opens the agent (<code>:8501</code>, Azure NSG allow-list)</li>
@@ -752,7 +766,7 @@ const DETAILS = {
       <li>Note: this gateway profile lives in the AI Gateway tenant (TSG <aigw-tsg>); the <code>prisma-airs</code> MCP connector sees the profiles below</li></ul>
     <ul><li>Security profiles: <code>lab-claude</code> · <code>openclaw</code> (rev1/2) · <code>airs-api-profile-1</code> (rev2/3)</li>
     <li>API/runtime form factor, not an inline network hop</li></ul>`},
-  koi:{title:"KOI (Supply Chain / Extension Governance)",role:"Endpoint security (AES) — agent runs on the AI agent host XF-Ubuntu · SaaS control plane",html:`
+  koi:{title:"KOI (Supply Chain / Extension Governance)",role:"Endpoint security (AES) for the AI endpoints — Ubuntu web agent and Windows WorkBuddy · SaaS control plane",html:`
     <h4>In the AI agent workflow</h4><ul>
       <li>KOI's endpoint agent runs on <b>XF-Ubuntu</b> (10.88.1.9), the host of the Entra-ID-gated AI agent — it governs the software, packages and extensions on the AI endpoint</li></ul>
     <ul><li>Manages <b>1668</b> devices</li>
@@ -811,13 +825,13 @@ document.querySelectorAll('[data-layer-toggle]').forEach(cb=>cb.addEventListener
 }));
 
 /* ---------------- "ask the agent" quick actions per node ---------------- */
-const NODE_NAME={'pavm-hk':'PAVM300-HongKong',aiagent:'AI Agent (XF-Ubuntu)',aigw:'Prisma AIRS AI Gateway',entra:'Microsoft Entra ID',bedrock:'AWS Bedrock','ai-user':'AI agent employee',prisma:'Prisma Access',scvm:'scvm-aws-hk','aws-sg':'scvm-aws-sg',gpgw:'sase-external-gw',aivm:'aivm-alibaba',
+const NODE_NAME={'pavm-hk':'PAVM300-HongKong',workbuddy:'WorkBuddy (Windows)',aiagent:'AI Agent (XF-Ubuntu)',aigw:'Prisma AIRS AI Gateway',entra:'Microsoft Entra ID',bedrock:'AWS Bedrock','ai-user':'AI agent employee',prisma:'Prisma Access',scvm:'scvm-aws-hk','aws-sg':'scvm-aws-sg',gpgw:'sase-external-gw',aivm:'aivm-alibaba',
   'dc-hk':'Data Center (HK)','dc-sg':'Data Center (SG)','gp-sh':'GlobalProtect users on sase-external-gw','gp-jp':'GlobalProtect users on aivm-alibaba',
   elk:'ELK',airs:'Prisma AIRS',koi:'KOI'};
 function askActions(id){
   const n=NODE_NAME[id]||id;
   const fw=['scvm','aws-sg','gpgw','aivm','pavm-hk'];
-  if(['aiagent','aigw','entra','bedrock','ai-user'].includes(id)) return [
+  if(['aiagent','workbuddy','aigw','entra','bedrock','ai-user'].includes(id)) return [
     'Check the AI agent workflow end to end: PAVM300-HongKong health, the IPsec tunnel and BGP of Remote Network To-AzureHongKong, and recent traffic from 10.88.1.9.',
     'Is traffic from the AI agent 10.88.1.9 leaving through Prisma Access Japan? Show the route and sessions on PAVM300-HongKong.'];
   if(fw.includes(id)) return [
@@ -842,7 +856,7 @@ function askActions(id){
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={'pavm-hk':'assets/strata-ngfw.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
@@ -880,9 +894,9 @@ fit();
 let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fit,120);});
 </script>
 <script src="auth-guard.js?v=1"></script>
-<script src="topo-live.js?v=29"></script>
-<script src="topo-flow.js?v=28"></script>
-<script src="agent-chat.js?v=25"></script>
-<script src="agent-insights.js?v=28"></script>
+<script src="topo-live.js?v=30"></script>
+<script src="topo-flow.js?v=30"></script>
+<script src="agent-chat.js?v=30"></script>
+<script src="agent-insights.js?v=30"></script>
 </body>
 </html>

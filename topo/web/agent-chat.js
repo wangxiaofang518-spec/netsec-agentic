@@ -27,7 +27,7 @@
     'gp-sh': 'GP users (sase-external-gw)', 'gp-jp': 'GP users (aivm)', gpgw: 'sase-external-gw', aivm: 'aivm-alibaba',
     prisma: 'Prisma Access', scvm: 'scvm-aws-hk', 'aws-sg': 'scvm-aws-sg', 'dc-hk': 'DC HK', 'dc-sg': 'DC SG',
     elk: 'ELK', airs: 'Prisma AIRS', koi: 'KOI',
-    'pavm-hk': 'PAVM300-HongKong', aiagent: 'AI Agent', entra: 'Entra ID', aigw: 'AI Gateway', bedrock: 'AWS Bedrock'
+    'pavm-hk': 'PAVM300-HongKong', aiagent: 'AI Agent', entra: 'Entra ID', aigw: 'AI Gateway', bedrock: 'AWS Bedrock', workbuddy: 'WorkBuddy'
   };
   var SUGGESTIONS = [
     'Run a health check across all firewalls and Prisma Access',

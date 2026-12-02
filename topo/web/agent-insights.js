@@ -14,7 +14,7 @@
     gpgw: 'sase-external-gw', scvm: 'scvm-aws-hk', 'aws-sg': 'scvm-aws-sg', aivm: 'aivm-alibaba', prisma: 'Prisma Access',
     elk: 'ELK', airs: 'Prisma AIRS', koi: 'KOI', 'dc-hk': 'Data Center (HK)', 'dc-sg': 'Data Center (SG)',
     'gp-sh': 'GP users (sase-external-gw)', 'gp-jp': 'GP users (aivm)',
-    'pavm-hk': 'PAVM300-HongKong', aiagent: 'AI Agent (XF-Ubuntu)', entra: 'Microsoft Entra ID', aigw: 'Prisma AIRS AI Gateway', bedrock: 'AWS Bedrock'
+    'pavm-hk': 'PAVM300-HongKong', aiagent: 'AI Agent (XF-Ubuntu)', entra: 'Microsoft Entra ID', aigw: 'Prisma AIRS AI Gateway', bedrock: 'AWS Bedrock', workbuddy: 'WorkBuddy (Windows)'
   };
   var LINK = {
     'rn-azure-cn': { label: 'Remote Network To-AzureChina (sase-external-gw tunnel.10 ⇄ Prisma)', node: 'gpgw' },
@@ -31,6 +31,8 @@
     'ai-access': { label: 'AI agent web UI :8501 (XF-Ubuntu)', node: 'aiagent' },
     'ai-login': { label: 'AI agent sign-in via Microsoft Entra ID', node: 'entra' },
     'ai-lan': { label: 'AI agent 10.88.1.9 → PAVM300-HongKong inside', node: 'pavm-hk' },
+    'wb-access': { label: 'Employee → WorkBuddy desktop agent (Windows)', node: 'workbuddy' },
+    'wb-lan': { label: 'WorkBuddy (Windows) → PAVM300-HongKong inside', node: 'pavm-hk' },
     'ai-egress': { label: 'Prisma Access JP egress → AI Gateway', node: 'aigw' },
     'ai-airs': { label: 'AI Gateway ⇄ Prisma AIRS inline scan', node: 'airs' },
     'ai-bedrock': { label: 'AI Gateway → AWS Bedrock (end-to-end probe)', node: 'bedrock' }

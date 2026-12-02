@@ -27,6 +27,8 @@
     'ai-egress': 'pavm-hk',
     'ai-airs': 'aigw',
     'ai-bedrock': 'pavm-hk',
+    'wb-access': 'workbuddy',
+    'wb-lan': 'workbuddy',
     // 2026-12-01 syslog feeds → ELK: one-way packets toward ELK in the log colour
     'syslog-gpgw': 'gpgw',
     'syslog-scvm': 'scvm',
