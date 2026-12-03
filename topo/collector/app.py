@@ -804,7 +804,9 @@ def ai_loop():
             last["ins"] = t0
             try: prisma_insights_check()
             except Exception as e:
-                _ai_put("insights", {"error": "Insights API: %s" % str(e)[:90]}); log("insights error:\n" + traceback.format_exc())
+                prev = _ai_get("insights"); prev.pop("ts", None)       # keep last good values, flag as stale
+                prev["error"] = "Insights API: %s" % (type(e).__name__ if "Timeout" in type(e).__name__ else str(e)[:90])
+                _ai_put("insights", prev); log("insights error: %s" % str(e)[:160])
         if t0 - last["probe"] >= AI_PROBE_INTERVAL:
             last["probe"] = t0
             try: ai_probe_inference()
