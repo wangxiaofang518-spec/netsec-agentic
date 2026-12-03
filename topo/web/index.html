@@ -295,7 +295,7 @@
       <defs>
         <marker id="ar-gp" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--gp)"/></marker>
         <marker id="ar-log" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--log)"/></marker>
-        <marker id="ar-pb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#00BFE7"/></marker>
+        <marker id="ar-pb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#a78bfa"/></marker>
         <marker id="ar-ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#22d3ee"/></marker>
         <marker id="ar-sec" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--sec)"/></marker>
       </defs>
@@ -308,7 +308,7 @@
         <line data-link="sc-aws-sg" x1="480" y1="380" x2="650" y2="380" stroke="var(--sc)" stroke-width="3"/>
         <line x1="270" y1="240" x2="270" y2="178" stroke="var(--lan)" stroke-width="2.4"/>
         <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="330" stroke="var(--rn)" stroke-width="3"/>
-        <line data-link="pb-ep" x1="1250" y1="830" x2="1120" y2="830" stroke="#00BFE7" stroke-width="2.6" stroke-dasharray="8 5" marker-end="url(#ar-pb)"/>
+        <line data-link="pb-ep" x1="1250" y1="830" x2="1120" y2="830" stroke="var(--sec)" stroke-width="2.6" stroke-dasharray="8 5" marker-end="url(#ar-pb)"/>
         <line data-link="rn-alibaba" x1="1250" y1="700" x2="1120" y2="700" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
         <line x1="290" y1="670" x2="290" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
       </g>
@@ -483,7 +483,7 @@
 
     <!-- ===== 2026-12-03 BYOD / unmanaged devices → Prisma Browser → SASE Explicit Proxy → private apps ===== -->
     <div class="node cloudy" style="left:1250px;top:772px;width:400px;height:140px" data-id="byod">
-      <h3><img class="ico" src="assets/prisma-browser.svg" alt="Prisma Browser">BYOD · Prisma Browser <span class="tag" style="background:#0b5a6b;border:1px solid #00BFE7">No GP agent</span></h3>
+      <h3><img class="ico" src="assets/prisma-browser.svg" alt="Prisma Browser">BYOD · Prisma Browser</h3>
       <div class="kv">📱 iPad · personal laptops · contractors</div>
       <div class="kv note">PB → SASE Explicit Proxy → private apps in the DCs</div>
     </div>
@@ -599,9 +599,9 @@
 <script>
 /* ---------------- detail data ---------------- */
 const DETAILS = {
-  byod:{title:"BYOD · Prisma Browser",role:"Unmanaged / personal devices without a GlobalProtect agent → Prisma Browser → SASE Explicit Proxy → private applications",html:`
+  byod:{title:"BYOD · Prisma Browser",role:"BYOD / unmanaged devices → Prisma Browser → SASE Explicit Proxy → private applications",html:`
     <h4>Scenario</h4><ol>
-      <li>An iPad, a personal laptop or a contractor device has <b>no GlobalProtect VPN client</b></li>
+      <li>An iPad, a personal laptop or a contractor device (BYOD / unmanaged — no corporate agent is installed)</li>
       <li>The user signs in to <b>Prisma Browser</b> (Palo Alto Networks secure enterprise browser) — the browser joins the Prisma Access tenant</li>
       <li>Sessions are carried by the SASE <b>Explicit Proxy</b> and inspected by the Prisma Access security services (ATP, AURL, ADNS, DLP …)</li>
       <li>Private applications in the HK / SG data centers are reached over the Service Connections; SaaS and web traffic leave from the Prisma Access egress</li>
