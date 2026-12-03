@@ -114,8 +114,8 @@
 | MCP名 | 角色 | hostname | mgmt IP(内网) | PAN-OS/型号 | 巡检态 |
 |---|---|---|---|---|---|
 | panos-sase-external-gw | Azure GP VPN 网关（用户接入**入口**） | PAVM300-Branch-GPGW-SH | 10.1.0.50 | 12.2.4-h3 / VM-300 | 会话~219活，证书Valid |
-| panos-scvm-aws-hk | AWS香港 Prisma SC（数据中心**边缘/落地**） | PAVM100-PrismaSC-HK | 172.172.102.148 | 11.1.6-h1 / VM-100 | uptime 252d(久)，会话~77 |
-| panos-scvm-aws-sg | AWS新加坡 Prisma SC（**备用** SC，空载） | PAVM100-PrismaSC-SG | 172.31.1.220 | 11.1.13-h5 / VM-100 | cps=0空载，会话~25 |
+| panos-scvm-aws-hk | AWS香港 Prisma SC（数据中心**边缘/落地**） | PAVM100-PrismaSC-HK | 172.172.102.148 | 11.1.16-h5 / VM-100 | uptime ~10d（2026-11 升级至 11.1.16-h5 后重启），会话~77 |
+| panos-scvm-aws-sg | AWS新加坡 Prisma SC（**备用** SC，空载） | PAVM100-PrismaSC-SG | 172.31.1.220 | 11.1.16-h5 / VM-100 | cps=0空载，会话~25 |
 | panos-aivm-alibaba | 阿里云 AI-Runtime 安全 VM（AI流量防护） | AI-SECVM-Branch-Alibaba-CN | 10.199.0.65 | 11.2.10-h9 / AI-Runtime | 最忙~772活，无BGP走静态 |
 （注：MCP 连接用的是各设备**公网管理 IP**，你无需关心；上表 mgmt IP 是设备内网口，仅供理解拓扑。全部 operational normal / advanced-routing off。）
 

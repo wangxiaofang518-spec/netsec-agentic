@@ -408,7 +408,7 @@
 
     <div class="node" style="left:120px;top:470px;width:340px;height:200px" data-id="scvm">
       <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">scvm-aws-hk <span class="tag" style="background:var(--sc)">SC endpoint</span></h3>
-      <div class="sub">AWS Hong Kong · PA-VM VM-100 · PAN-OS <b>11.1.6-h1</b></div>
+      <div class="sub">AWS Hong Kong · PA-VM VM-100 · PAN-OS <b>11.1.16-h5</b></div>
       <div class="kv"><b>e1/1</b> outside 172.172.100.100/24 · <b>e1/2</b> inside 172.172.101.100/24</div>
       <div class="kv"><b>tunnel.1</b> prisma-access-sc <b>6.6.6.6/32</b></div>
       <div class="kv"><b>BGP</b> peer 10.101.234.1 · local 6.6.6.6 · Established</div>
@@ -417,7 +417,7 @@
 
     <div class="node" style="left:120px;top:240px;width:360px;height:172px" data-id="aws-sg">
       <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">scvm-aws-sg <span class="tag" style="background:var(--sc)">SC endpoint</span></h3>
-      <div class="sub">AWS Singapore · PA-VM VM-100 · PAN-OS <b>11.1.13-h5</b></div>
+      <div class="sub">AWS Singapore · PA-VM VM-100 · PAN-OS <b>11.1.16-h5</b></div>
       <div class="kv"><b>e1/1</b> outside 172.31.3.156/24 · <b>e1/2</b> inside 172.31.2.248/24</div>
       <div class="kv"><b>tunnel.1</b> prisma-access-sc <b>5.5.5.5/32</b></div>
       <div class="kv"><b>BGP</b> peer 10.101.234.11 · local 5.5.5.5 · Established</div>
@@ -670,7 +670,7 @@ const DETAILS = {
       <li>asymmetric-routing-only · withdraw_static_route <b>true</b> · accept_route_over_SC <b>false</b></li></ul>`},
   scvm:{title:"scvm-aws (PAVM100-PrismaSC-HK)",role:"AWS Hong Kong · Prisma Access Service Connection termination firewall",html:`
     <h4>Platform</h4><ul>
-      <li>PA-VM VM-100 · PAN-OS <code>11.1.6-h1</code> · SN <device-serial></li>
+      <li>PA-VM VM-100 · PAN-OS <code>11.1.16-h5</code> · SN <device-serial></li>
       <li>Mgmt <code>172.172.102.148</code> · Uptime ~250d</li>
       <li>⚠ Watch items: memory pressure, 250 days uptime, device certificate = None</li></ul>
     <h4>Interfaces / Zones</h4><ul>
@@ -686,7 +686,7 @@ const DETAILS = {
       <li>Runs in parallel with the SG SC (5.5.5.5): both SCs attach to the same Prisma Access tenant</li></ul>`},
   "aws-sg":{title:"scvm-aws-sg (PAVM100-PrismaSC-SG)",role:"AWS Singapore · Prisma Access Service Connection termination firewall (managed)",html:`
     <h4>Platform</h4><ul>
-      <li>PA-VM VM-100 · PAN-OS <code>11.1.13-h5</code> · SN <device-serial></li>
+      <li>PA-VM VM-100 · PAN-OS <code>11.1.16-h5</code> · SN <device-serial></li>
       <li>Mgmt <code>172.31.1.220</code> · MCP <code>panos-scvm-aws-sg</code> (203.0.113.23)</li></ul>
     <h4>Interfaces / Zones</h4><ul>
       <li><b>e1/1</b> outside <code>172.31.3.156/24</code></li>
