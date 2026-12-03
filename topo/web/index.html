@@ -397,11 +397,11 @@
         <div class="cap nw"><b>EP</b><span>Explicit Proxy</span></div>
       </div>
       <div class="hub-stats">
-        <div><b>30.9B</b><span>threats prevented / day</span></div>
-        <div><b>8.95M</b><span>new threats blocked inline / day</span></div>
-        <div><b>99.999%</b><span>uptime SLA</span></div>
+        <div id="hs-tun"><b>—</b><span>tunnels up · SC — · RN —</span></div>
+        <div id="hs-thr"><b>—</b><span>threats 24h · — blocked</span></div>
+        <div id="hs-ai"><b>—</b><span>GenAI apps seen 24h</span></div>
       </div>
-      <div class="hub-src">Inline deep learning · Precision AI · Palo Alto Networks global figures</div>
+      <div class="hub-src" id="hs-src">Live tenant data · Prisma Access Insights + SLS · loading…</div>
       <div class="hub-net">
         <div><b>PoP</b> Tokyo ap-northeast-1 · <b>Infra LB</b> 192.168.255.6</div>
         <div><b>SC BGP</b> 10.101.234.1 / .11 · <b>RN BGP</b> 192.168.255.1 ·
@@ -675,8 +675,11 @@ const DETAILS = {
       <li><b>PB · Prisma Browser</b> — Palo Alto Networks secure enterprise browser; managed and BYOD/unmanaged devices reach SaaS, web and private apps through the SASE tenant with browser-level data controls (copy/paste/upload/print, watermarking) and session visibility.</li>
       <li><b>EP · Explicit Proxy</b> — Prisma Access explicit-proxy (PAC/proxy) access for users without a GlobalProtect agent; with Prisma Browser it carries BYOD sessions to private applications in the data centers over the Service Connections.</li>
       <li><b>ADEM · Autonomous Digital Experience Management</b> — end-to-end visibility into user, device, network and application experience.</li></ul>
-    <h4>Platform Scale (Palo Alto Networks)</h4><ul>
-      <li><b>30.9B</b> threats prevented daily · <b>8.95M</b> never-before-seen threats blocked inline per day · <b>99.999%</b> uptime SLA</li></ul>
+    <h4>Live Tenant Stats (hub card)</h4><ul>
+      <li><b>Tunnels up</b> — SC ×2 + RN ×3 IPsec/BGP state as seen by the five NGFWs (this service account is RBAC-denied for the Insights tunnel query, so the firewall side is the source).</li>
+      <li><b>Threat events 24h</b> — sum of <code>total_threats</code> over all apps in Prisma Access Insights (<code>applications/application_list</code>, includes informational alerts); <b>blocked</b> = Prisma SLS threat logs in ELK with a block/reset/deny/drop action.</li>
+      <li><b>GenAI apps 24h</b> — apps flagged <code>is_genai_app</code> by Insights (hover the cell for the list).</li>
+      <li>Footer: Insights infrastructure alerts for SC / RN / MU (last 24 h) and open incidents (30 days). Refreshed every 5 min.</li></ul>
     <h4>PoP / Infrastructure</h4><ul>
       <li>PoP: Tokyo <code>ap-northeast-1</code> · SPN <code>asia-northeast-<spn></code></li>
       <li>Service IP <code>198.51.100.10</code> · Infra Loopback <code>192.168.255.6</code></li></ul>
@@ -919,7 +922,7 @@ fit();
 let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fit,120);});
 </script>
 <script src="auth-guard.js?v=1"></script>
-<script src="topo-live.js?v=30"></script>
+<script src="topo-live.js?v=32"></script>
 <script src="topo-flow.js?v=32"></script>
 <script src="agent-chat.js?v=32"></script>
 <script src="agent-insights.js?v=32"></script>

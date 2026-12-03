@@ -464,6 +464,8 @@ def build_snapshot():
         prisma["status"] = "warn"
     else:
         prisma["status"] = "up"
+    prisma["tunnels"] = {"sc": sum(1 for l in up_tuns if l.startswith("sc-")), "sc_total": sum(1 for l in prisma_link_ids if l.startswith("sc-")),
+                         "rn": sum(1 for l in up_tuns if l.startswith("rn-")), "rn_total": sum(1 for l in prisma_link_ids if l.startswith("rn-"))}
     nodes["prisma"] = prisma
 
     # 静态节点（aws-sg 现已受管，不在此列）
@@ -727,6 +729,60 @@ def ai_check_koi():
     except Exception as e:
         _ai_put("koi", {"error": "KOI API: %s" % str(e)[:90]})
 
+# ---- Prisma Access Insights (SASE hub live stats, 2026-12-03) ----
+# Same SCM service account as the copilot scm MCP. Tunnel/RN/SC status queries are RBAC-denied for this SA,
+# so tunnel health keeps coming from the 5 NGFWs; Insights gives tenant apps/threats/GenAI + alerts/incidents.
+SCM_TSG_ID        = os.environ.get("SCM_TSG_ID", "<your-tsg-id>")
+SASE_API          = "https://api.sase.paloaltonetworks.com"
+INSIGHTS_REGION   = os.environ.get("INSIGHTS_REGION", "americas")
+INSIGHTS_INTERVAL = int(os.environ.get("INSIGHTS_INTERVAL", "300"))
+_SCM_TOKEN = {"tok": None, "exp": 0}
+SLS_BLOCK_ACTIONS = ["block-url", "reset-both", "reset-client", "reset-server", "deny", "drop", "drop-all",
+                     "block", "block-ip", "sinkhole", "block-continue", "block-override"]
+
+def _scm_token():
+    if _SCM_TOKEN["tok"] and time.time() < _SCM_TOKEN["exp"] - 60:
+        return _SCM_TOKEN["tok"]
+    cid, sec = os.environ.get("SCM_CLIENT_ID", ""), os.environ.get("SCM_CLIENT_SECRET", "")
+    if not cid or not sec:
+        raise RuntimeError("SCM_CLIENT_ID/SECRET not configured")
+    r = requests.post("https://auth.apps.paloaltonetworks.com/oauth2/access_token", auth=(cid, sec),
+                      data={"grant_type": "client_credentials", "scope": "tsg_id:%s" % SCM_TSG_ID}, timeout=15)
+    r.raise_for_status(); j = r.json()
+    _SCM_TOKEN["tok"], _SCM_TOKEN["exp"] = j["access_token"], time.time() + int(j.get("expires_in", 900))
+    return _SCM_TOKEN["tok"]
+
+def prisma_insights_check():
+    h = {"Authorization": "Bearer " + _scm_token(), "Content-Type": "application/json", "X-PANW-Region": INSIGHTS_REGION}
+    def q(path, unit, n):
+        r = requests.post(SASE_API + path, headers=h, timeout=40,
+                          json={"filter": {"rules": [{"property": "event_time", "operator": unit, "values": [n]}]}})
+        r.raise_for_status(); return r.json().get("data") or []
+    out = {}
+    apps = q("/insights/v3.0/resource/query/applications/application_list", "last_n_hours", 24)
+    out["apps_24h"] = len(apps)
+    out["threats_24h"] = sum(int(a.get("total_threats") or 0) for a in apps)
+    gen = sorted([a for a in apps if a.get("is_genai_app")], key=lambda a: -(a.get("usage_bytes") or 0))
+    out["genai_24h"] = len(gen); out["genai_apps"] = [a.get("app") for a in gen]
+    try:
+        al = (q("/mt/monitor/v1/agg/alerts/list", "last_n_days", 1) or [{}])[0]
+        out["alerts"] = {k: int(al.get(k + "_count") or 0) for k in ("sc", "rn", "mu")}
+    except Exception as e:
+        out["alerts_error"] = str(e)[:80]
+    try:
+        out["incidents_30d"] = len([i for i in q("/mt/monitor/v1/agg/incidents/list", "last_n_days", 30)
+                                    if (i.get("status") or "").lower() != "cleared"])
+    except Exception as e:
+        out["incidents_error"] = str(e)[:80]
+    try:
+        j = es_search("panos-threat-sls-*", {"size": 0, "track_total_hits": True, "query": {"bool": {"filter": [
+            {"range": {"@timestamp": {"gte": "now-24h"}}}, {"terms": {"action": SLS_BLOCK_ACTIONS}}]}}})
+        t = j["hits"]["total"]; out["blocked_24h"] = t["value"] if isinstance(t, dict) else t
+    except Exception as e:
+        out["blocked_error"] = str(e)[:80]
+    out["at"] = datetime.now(TZ).strftime("%H:%M")
+    _ai_put("insights", out)
+
 def ai_loop():
     log("ai chain loop started: agent %ds / config %ds / probe %ds" % (AI_FAST_INTERVAL, AI_CFG_INTERVAL, AI_PROBE_INTERVAL))
     last = {"cfg": 0, "probe": 0, "koi": 0}
@@ -744,6 +800,11 @@ def ai_loop():
             last["koi"] = t0
             try: ai_check_koi()
             except Exception: log("ai_check_koi error:\n" + traceback.format_exc())
+        if t0 - last.get("ins", 0) >= INSIGHTS_INTERVAL:
+            last["ins"] = t0
+            try: prisma_insights_check()
+            except Exception as e:
+                _ai_put("insights", {"error": "Insights API: %s" % str(e)[:90]}); log("insights error:\n" + traceback.format_exc())
         if t0 - last["probe"] >= AI_PROBE_INTERVAL:
             last["probe"] = t0
             try: ai_probe_inference()
@@ -758,6 +819,9 @@ def _age_note(st, interval):
 
 def merge_ai_chain(nodes, links):
     ag, en, gc, pr = _ai_get("agent"), _ai_get("entra"), _ai_get("gwcfg"), _ai_get("probe")
+    ins = _ai_get("insights")
+    if ins and "prisma" in nodes:
+        ins.pop("ts", None); nodes["prisma"]["insights"] = ins
     hk = nodes.get("pavm-hk", {})
 
     # AI Agent (Ubuntu XF-Ubuntu, Streamlit)

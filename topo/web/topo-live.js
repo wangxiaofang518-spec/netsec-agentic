@@ -160,6 +160,15 @@
     }
     if (id === 'prisma' && nd.sls_logs_15m != null)
       rows.push('<div style="margin-top:4px">SLS logs (last 15m): <b>' + num(nd.sls_logs_15m) + '</b> → Prisma log forwarding ' + (nd.sls_logs_15m > 0 ? 'healthy' : '<span style="color:var(--warn)">nothing received</span>') + '</div>');
+    if (id === 'prisma' && nd.insights && !nd.insights.error) {
+      var I = nd.insights, A = I.alerts;
+      rows.push('<div style="margin-top:4px">Insights 24h: apps <b>' + num(I.apps_24h) + '</b> · threat events <b>' + num(I.threats_24h) + '</b> · SLS blocked <b>' + (I.blocked_24h != null ? num(I.blocked_24h) : '—') + '</b>'
+        + (A ? ' · alerts SC <b>' + A.sc + '</b> RN <b>' + A.rn + '</b> MU <b>' + A.mu + '</b>' : '') + ' · incidents 30d <b>' + (I.incidents_30d != null ? I.incidents_30d : '—') + '</b> (' + esc(I.at) + ')</div>');
+      if (I.genai_apps && I.genai_apps.length)
+        rows.push('<div style="margin-top:4px">GenAI apps 24h (' + I.genai_apps.length + '): ' + I.genai_apps.map(esc).join(', ') + '</div>');
+    } else if (id === 'prisma' && nd.insights && nd.insights.error) {
+      rows.push('<div style="margin-top:4px;color:var(--warn)">' + esc(nd.insights.error) + '</div>');
+    }
     if (nd.metrics && nd.metrics.length)
       rows.push('<div style="margin-top:4px">' + nd.metrics.map(function (m) { return esc(m[0]) + ' <b>' + esc(m[1]) + '</b>'; }).join(' · ') + '</div>');
     if (nd.probe_at) rows.push('<div style="margin-top:4px">Last end-to-end probe: ' + esc(nd.probe_at) + '</div>');
@@ -183,6 +192,35 @@
   }
 
   // ---------- main apply ----------
+  // SASE hub live stats (2026-12-03) — replaces the static PANW global marketing figures
+  function hubCell(id, big, small, title) {
+    var el = document.getElementById(id); if (!el) return;
+    el.innerHTML = '<b>' + esc(big) + '</b><span>' + small + '</span>';
+    if (title) el.title = title; else el.removeAttribute('title');
+  }
+  function renderHubStats(p) {
+    var t = p.tunnels, ins = p.insights || {};
+    if (t) {
+      var up = t.sc + t.rn, tot = t.sc_total + t.rn_total;
+      hubCell('hs-tun', up + '/' + tot, 'tunnels up · SC ' + t.sc + '/' + t.sc_total + ' · RN ' + t.rn + '/' + t.rn_total);
+    }
+    if (ins.error) {
+      var se = document.getElementById('hs-src'); if (se) se.textContent = 'Prisma Access Insights unavailable: ' + ins.error;
+      return;
+    }
+    if (ins.threats_24h != null)
+      hubCell('hs-thr', num(ins.threats_24h), 'threats 24h · ' + (ins.blocked_24h != null ? num(ins.blocked_24h) : '—') + ' blocked');
+    if (ins.genai_24h != null)
+      hubCell('hs-ai', num(ins.genai_24h), 'GenAI apps seen 24h', (ins.genai_apps || []).join(', '));
+    var src = document.getElementById('hs-src');
+    if (src && ins.at) {
+      var al = ins.alerts;
+      src.textContent = 'Live · Prisma Access Insights + SLS · ' +
+        (al ? 'alerts SC ' + al.sc + ' · RN ' + al.rn + ' · MU ' + al.mu : 'alerts n/a') +
+        ' · incidents ' + (ins.incidents_30d != null ? ins.incidents_30d : 'n/a') + ' · ' + ins.at;
+    }
+  }
+
   function apply(snap) {
     LAST = snap;
     var nodes = snap.nodes || {};
@@ -192,6 +230,7 @@
       renderNodeLive(id, nodes[id]);
     });
     renderLinks(snap.links);
+    renderHubStats(nodes.prisma || {});
     // broadcast to other layers (agent-insights.js evaluates rules on every snapshot)
     window.TOPO_LAST = snap;
     try { window.dispatchEvent(new CustomEvent('topo:snapshot', { detail: snap })); } catch (e) {}
