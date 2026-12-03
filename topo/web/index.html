@@ -176,6 +176,7 @@
   .cnzone{position:absolute;z-index:0;border:1.8px dashed rgba(203,213,225,.6);border-radius:18px;background:rgba(203,213,225,.025);pointer-events:none}
   .cnzone .ct{position:absolute;left:16px;top:-12px;padding:2px 9px;font-size:11.5px;font-weight:800;letter-spacing:.6px;color:#e2e8f0;background:#0b1220;border:1px solid rgba(203,213,225,.45);border-radius:6px;white-space:nowrap}
   .cnzone .ct span{font-weight:600;letter-spacing:0;color:#94a3b8}
+  .wlabel .xb text{fill:#86efac;font-weight:800;letter-spacing:.5px}.wlabel .xb rect{stroke:rgba(34,197,94,.55)}.wlabel .rp text{fill:#a3b0c4}
   .wstep circle{fill:#7c3aed;stroke:#c4b5fd;stroke-width:1.5}
   .wstep text{fill:#fff;font-size:13px;font-weight:800}
   #world[data-hide~="lbl"] .wlabel{display:none}
@@ -309,7 +310,7 @@
         <line x1="260" y1="240" x2="260" y2="178" stroke="var(--lan)" stroke-width="2.4"/>
         <line data-link="rn-azure-cn" x1="1302" y1="330" x2="1107" y2="330" stroke="var(--rn)" stroke-width="3"/>
         <line data-link="pb-ep" x1="1302" y1="830" x2="1107" y2="830" stroke="var(--sec)" stroke-width="2.6" stroke-dasharray="8 5" marker-end="url(#ar-pb)"/>
-        <line data-link="rn-alibaba" x1="1302" y1="700" x2="1107" y2="700" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
+        <line data-link="rn-alibaba" x1="1302" y1="700" x2="1107" y2="700" stroke="var(--rn)" stroke-width="3"/>
         <line x1="260" y1="670" x2="260" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
       </g>
 
@@ -332,9 +333,11 @@
       <g class="wlabel" data-layer="data">
         <g transform="translate(548,538)"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65533</text></g>
         <g transform="translate(527,358)"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65534</text></g>
-        <g transform="translate(1204,310)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
+        <g transform="translate(1204,310)" class="xb"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">跨境 IPsec</text></g>
+        <g transform="translate(1204,352)" class="rp"><rect x="-56" y="-11" width="112" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">eBGP · AS65531</text></g>
         <g transform="translate(1204,810)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">PB · Explicit Proxy</text></g>
-        <g transform="translate(1204,680)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
+        <g transform="translate(1204,680)" class="xb"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">跨境 IPsec</text></g>
+        <g transform="translate(1204,722)" class="rp"><rect x="-56" y="-11" width="112" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">静态路由 · Static</text></g>
         <g transform="translate(330,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
         <g transform="translate(330,209)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
