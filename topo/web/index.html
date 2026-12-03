@@ -504,7 +504,7 @@
       <div class="kv">Tencent WorkBuddy desktop AI agent</div>
     </div>
     <div class="node cloudy compact" style="left:460px;top:1278px;width:320px;height:74px" data-id="koi" data-layer="sec ai">
-      <h3>🧩 KOI <span class="tag" style="background:#7c3aed">Endpoint · AES</span></h3>
+      <h3><img class="ico" src="assets/cortex-mark.png" alt="Cortex">KOI <span class="tag" style="background:#0b6b3a;border:1px solid #00CC66">Cortex AES</span></h3>
       <div class="kv note">Endpoint security · Ubuntu + Windows AI endpoints</div>
     </div>
     <div class="node" style="left:820px;top:1020px;width:340px;height:300px" data-id="pavm-hk" data-layer="ai">
@@ -764,7 +764,7 @@ const DETAILS = {
       <li>Note: this gateway profile lives in the AI Gateway tenant (TSG <aigw-tsg>); the <code>prisma-airs</code> MCP connector sees the profiles below</li></ul>
     <ul><li>Security profiles: <code>lab-claude</code> · <code>openclaw</code> (rev1/2) · <code>airs-api-profile-1</code> (rev2/3)</li>
     <li>API/runtime form factor, not an inline network hop</li></ul>`},
-  koi:{title:"KOI (Supply Chain / Extension Governance)",role:"Endpoint security (AES) for the AI endpoints — Ubuntu web agent and Windows WorkBuddy · SaaS control plane",html:`
+  koi:{title:"KOI · Cortex Agentic Endpoint Security (AES)",role:"Palo Alto Networks Cortex Agentic Endpoint Security (formerly Koi) for the AI endpoints — Ubuntu web agent and Windows WorkBuddy · SaaS control plane",html:`
     <h4>In the AI agent workflow</h4><ul>
       <li>KOI's endpoint agent runs on <b>XF-Ubuntu</b> (10.88.1.9), the host of the Entra-ID-gated AI agent — it governs the software, packages and extensions on the AI endpoint</li></ul>
     <h4>Tenant</h4><ul>
@@ -858,7 +858,7 @@ function askActions(id){
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={'pavm-hk':'assets/strata-ngfw.png','ai-user':'assets/prisma-browser.svg','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png',koi:'assets/cortex-mark.png','ai-user':'assets/prisma-browser.svg','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
