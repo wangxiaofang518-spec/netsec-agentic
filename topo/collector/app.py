@@ -389,6 +389,20 @@ def elk_health():
         nd["status"] = "up"
     return nd
 
+def es_pb_activity():
+    """Prisma Browser traffic seen by Prisma Access (SLS src_zone prisma-access-browser) — BYOD / unmanaged-device scenario."""
+    body = {"size": 0, "query": {"bool": {"filter": [{"term": {"src_zone": "prisma-access-browser"}},
+                                                     {"range": {"@timestamp": {"gte": "now-7d"}}}]}},
+            "aggs": {"last": {"max": {"field": "@timestamp"}},
+                     "h1": {"filter": {"range": {"@timestamp": {"gte": "now-1h"}}}},
+                     "d1": {"filter": {"range": {"@timestamp": {"gte": "now-24h"}}},
+                            "aggs": {"priv": {"filter": {"bool": {"must_not": [{"term": {"dst_zone": "untrust"}}]}}}}}}}
+    try:
+        a = es_search("panos-traffic-sls-*", body)["aggregations"]
+        return {"h1": a["h1"]["doc_count"], "d1": a["d1"]["doc_count"], "priv": a["d1"]["priv"]["doc_count"], "last": a["last"].get("value")}
+    except Exception as e:
+        log("ES PB activity failed:", str(e)[:100]); return None
+
 def match_host(es_map, matchers):
     """在 ES 聚合结果里按子串匹配设备主机名，返回命中的聚合值。"""
     for host, val in es_map.items():
@@ -476,6 +490,20 @@ def build_snapshot():
         cnt = match_host(direct, cfg["es_host_match"]) or 0
         links[lid] = {"tunnel": "up" if cnt > 0 else "down", "logs_10m": cnt}
     if sls: links["syslog-prisma"] = {"tunnel": "up"}
+
+    # BYOD + Prisma Browser → SASE Explicit Proxy (2026-12-03) — status from SLS logs in ELK
+    try:
+        pb = es_pb_activity()
+        if pb is None:
+            nodes["byod"] = {"status": "unknown", "error": "ELK query for Prisma Browser logs failed"}
+        else:
+            last = datetime.fromtimestamp(pb["last"] / 1000.0, TZ).strftime("%m-%d %H:%M") if pb.get("last") else "—"
+            nodes["byod"] = {"status": "up" if pb["h1"] > 0 else "idle",
+                             "metrics": [["PB sessions 1h", str(pb["h1"])], ["24h", str(pb["d1"])], ["Private apps 24h", str(pb["priv"])], ["Last", last]],
+                             "note": "From Prisma Access SLS logs (src_zone prisma-access-browser) in ELK; grey = no PB activity in the last hour"}
+        links["pb-ep"] = {"tunnel": "up" if nodes["byod"]["status"] == "up" else "unknown"}
+    except Exception as e:
+        log("byod merge error: %s" % str(e)[:120])
 
     # AI Agent 工作流链路（独立线程采集，这里只合并缓存；任何异常都不影响上面的既有节点）
     try:

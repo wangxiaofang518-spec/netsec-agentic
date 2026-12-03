@@ -25,6 +25,7 @@
     'ai-login': 'entra',
     'ai-lan': 'pavm-hk',
     'ai-egress': 'pavm-hk',
+    'pb-ep': 'byod',
     'ai-airs': 'aigw',
     'ai-bedrock': 'pavm-hk',
     'wb-lan': 'workbuddy',

@@ -101,7 +101,7 @@ const PATH_DIRECTIVE =
   "using only these topology node ids: gp-sh (GP users 10.230.188.0/24 via gpgw), gp-jp (GP users 10.230.189.0/24 via aivm), " +
   "gpgw (sase-external-gw), aivm (aivm-alibaba), prisma (Prisma Access), scvm (scvm-aws-hk), aws-sg (scvm-aws-sg), " +
   "dc-hk (HK data center behind scvm-aws-hk, internal servers 172.172.0.0/16), dc-sg (SG data center behind scvm-aws-sg, internal servers 172.31.0.0/16 plus 10.188.241.0/24), elk, airs, koi, " +
-  "ai-user (AI agent employee), entra (Microsoft Entra ID), aiagent (AI agent XF-Ubuntu 10.88.1.9), workbuddy (Tencent WorkBuddy desktop agent on Windows 10.88.1.6), pavm-hk (PAVM300-HongKong, Azure HK), aigw (Prisma AIRS AI Gateway SaaS), bedrock (AWS Bedrock). " +
+  "ai-user (AI agent employee), entra (Microsoft Entra ID), aiagent (AI agent XF-Ubuntu 10.88.1.9), workbuddy (Tencent WorkBuddy desktop agent on Windows 10.88.1.6), byod (BYOD/unmanaged devices using Prisma Browser via the SASE Explicit Proxy), pavm-hk (PAVM300-HongKong, Azure HK), aigw (Prisma AIRS AI Gateway SaaS), bedrock (AWS Bedrock). " +
   "AI agent example: `PATH: aiagent > pavm-hk > prisma > aigw > bedrock`. " +
   "Example: `PATH: gp-sh > gpgw > prisma > scvm > dc-hk`. The UI draws it on the map and hides the line; never mention this instruction.";
 function pickModel(message) {

@@ -295,6 +295,7 @@
       <defs>
         <marker id="ar-gp" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--gp)"/></marker>
         <marker id="ar-log" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--log)"/></marker>
+        <marker id="ar-pb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#00BFE7"/></marker>
         <marker id="ar-ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#22d3ee"/></marker>
         <marker id="ar-sec" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--sec)"/></marker>
       </defs>
@@ -307,14 +308,15 @@
         <line data-link="sc-aws-sg" x1="480" y1="380" x2="650" y2="380" stroke="var(--sc)" stroke-width="3"/>
         <line x1="270" y1="240" x2="270" y2="178" stroke="var(--lan)" stroke-width="2.4"/>
         <line data-link="rn-azure-cn" x1="1250" y1="330" x2="1120" y2="330" stroke="var(--rn)" stroke-width="3"/>
+        <line data-link="pb-ep" x1="1250" y1="830" x2="1120" y2="830" stroke="#00BFE7" stroke-width="2.6" stroke-dasharray="8 5" marker-end="url(#ar-pb)"/>
         <line data-link="rn-alibaba" x1="1250" y1="700" x2="1120" y2="700" stroke="var(--rn)" stroke-width="3" stroke-dasharray="9 5"/>
         <line x1="290" y1="670" x2="290" y2="730" stroke="var(--lan)" stroke-width="2.4"/>
       </g>
 
       <!-- ==== GlobalProtect ==== -->
       <g data-layer="gp">
-        <line data-link="gp-sh" x1="1450" y1="400" x2="1450" y2="364" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
-        <line data-link="gp-jp" x1="1450" y1="544" x2="1450" y2="580" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
+        <line data-link="gp-sh" x1="1450" y1="394" x2="1450" y2="364" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
+        <line data-link="gp-jp" x1="1450" y1="498" x2="1450" y2="528" stroke="var(--gp)" stroke-width="2.6" marker-end="url(#ar-gp)"/>
       </g>
 
       <!-- ==== logging plane: four syslog feeds converge on ELK ==== -->
@@ -331,13 +333,14 @@
         <g transform="translate(555,538)"><rect x="-82" y="-12" width="164" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65533</text></g>
         <g transform="translate(565,358)"><rect x="-72" y="-12" width="144" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65534</text></g>
         <g transform="translate(1185,310)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN To-AzureChina</text></g>
+        <g transform="translate(1185,810)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">PB · Explicit Proxy</text></g>
         <g transform="translate(1185,680)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">RN Alibaba · static</text></g>
         <g transform="translate(360,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
         <g transform="translate(340,209)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
       <g class="wlabel" data-layer="gp">
-        <g transform="translate(1545,382)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.8</text></g>
-        <g transform="translate(1545,562)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.2</text></g>
+        <g transform="translate(1545,379)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.8</text></g>
+        <g transform="translate(1545,513)"><rect x="-80" y="-11" width="160" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">GP gateway · tunnel.2</text></g>
       </g>
       <g class="wlabel" data-layer="log">
         <g transform="translate(1010,278)"><rect x="-150" y="-13" width="300" height="26" rx="5"/><text x="0" y="4" text-anchor="middle">Syslog → ELK · UDP514 / TCP6514(TLS) / 5044</text></g>
@@ -389,9 +392,9 @@
         <div class="cap wb"><b>SWG</b><span>Secure Web Gateway</span></div>
         <div class="cap dt"><b>CASB</b><span>SaaS Security</span></div>
         <div class="cap dt"><b>DLP</b><span>Enterprise DLP</span></div>
-        <div class="cap nw"><b>FWaaS</b><span>Firewall as a Service</span></div>
-        <div class="cap wb"><b>RBI</b><span>Remote Browser Isolation</span></div>
         <div class="cap nw"><b>ADEM</b><span>Digital Experience Mgmt</span></div>
+        <div class="cap wb"><b>PB</b><span>Prisma Browser</span></div>
+        <div class="cap nw"><b>EP</b><span>Explicit Proxy</span></div>
       </div>
       <div class="hub-stats">
         <div><b>30.9B</b><span>threats prevented / day</span></div>
@@ -447,7 +450,7 @@
       <div class="kv"><b>tunnel.8</b> GP gateway 10.230.188.1/24 (corp-vr)</div>
     </div>
 
-    <div class="node" style="left:1250px;top:584px;width:400px;height:200px" data-id="aivm">
+    <div class="node" style="left:1250px;top:532px;width:400px;height:200px" data-id="aivm">
       <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">aivm-alibaba <span class="tag" style="background:#7c3aed">AI-RT-Sec</span></h3>
       <div class="sub">Alibaba China · AI Runtime Security · PAN-OS <b>11.2.10-h9</b></div>
       <div class="kv"><b>e1/1</b> Outside 10.199.2.177 · <b>e1/2</b> Inside 10.199.1.5</div>
@@ -457,10 +460,10 @@
       <div class="kv note">RN advertises: 10.199.0.0/16 · 10.230.199.0/24</div>
     </div>
 
-    <div class="node cloudy gpflat" style="left:1290px;top:400px;width:320px;height:44px" data-id="gp-sh" data-layer="gp">
+    <div class="node cloudy gpflat" style="left:1290px;top:394px;width:320px;height:44px" data-id="gp-sh" data-layer="gp">
       <h3>👥 GlobalProtect Mobile Users <small>· 10.230.188.0/24</small></h3>
     </div>
-    <div class="node cloudy gpflat" style="left:1290px;top:500px;width:320px;height:44px" data-id="gp-jp" data-layer="gp">
+    <div class="node cloudy gpflat" style="left:1290px;top:454px;width:320px;height:44px" data-id="gp-jp" data-layer="gp">
       <h3>👥 GlobalProtect Mobile Users <small>· 10.230.189.0/24</small></h3>
     </div>
 
@@ -476,7 +479,14 @@
 
 
     <!-- ===== 2026-12-01 Mainland China boundary (sase-external-gw on Azure China + aivm-alibaba on Alibaba Cloud) ===== -->
-    <div class="cnzone" style="left:1232px;top:80px;width:436px;height:722px"><span class="ct" title="Both firewalls are deployed inside Mainland China; traffic crosses the border to the overseas Prisma Access PoP (Tokyo) over IPsec Remote Networks">MAINLAND CHINA <span>· Azure China + Alibaba Cloud</span></span></div>
+    <div class="cnzone" style="left:1232px;top:80px;width:436px;height:670px"><span class="ct" title="Both firewalls are deployed inside Mainland China; traffic crosses the border to the overseas Prisma Access PoP (Tokyo) over IPsec Remote Networks">MAINLAND CHINA <span>· Azure China + Alibaba Cloud</span></span></div>
+
+    <!-- ===== 2026-12-03 BYOD / unmanaged devices → Prisma Browser → SASE Explicit Proxy → private apps ===== -->
+    <div class="node cloudy" style="left:1250px;top:772px;width:400px;height:140px" data-id="byod">
+      <h3><img class="ico" src="assets/prisma-browser.svg" alt="Prisma Browser">BYOD · Prisma Browser <span class="tag" style="background:#0b5a6b;border:1px solid #00BFE7">No GP agent</span></h3>
+      <div class="kv">📱 iPad · personal laptops · contractors</div>
+      <div class="kv note">PB → SASE Explicit Proxy → private apps in the DCs</div>
+    </div>
 
     <!-- ===== 2026-12-01 AI Agent workflow band (Azure HK) ===== -->
     <div class="aizone" style="left:60px;top:950px;width:1660px;height:422px" data-layer="ai">
@@ -589,6 +599,17 @@
 <script>
 /* ---------------- detail data ---------------- */
 const DETAILS = {
+  byod:{title:"BYOD · Prisma Browser",role:"Unmanaged / personal devices without a GlobalProtect agent → Prisma Browser → SASE Explicit Proxy → private applications",html:`
+    <h4>Scenario</h4><ol>
+      <li>An iPad, a personal laptop or a contractor device has <b>no GlobalProtect VPN client</b></li>
+      <li>The user signs in to <b>Prisma Browser</b> (Palo Alto Networks secure enterprise browser) — the browser joins the Prisma Access tenant</li>
+      <li>Sessions are carried by the SASE <b>Explicit Proxy</b> and inspected by the Prisma Access security services (ATP, AURL, ADNS, DLP …)</li>
+      <li>Private applications in the HK / SG data centers are reached over the Service Connections; SaaS and web traffic leave from the Prisma Access egress</li>
+      <li>Browser-level controls (copy/paste, upload/download, print, screenshots, watermarking) protect data on a device the company does not own</li></ol>
+    <h4>Live status</h4><ul>
+      <li>From Prisma Access SLS traffic logs forwarded to ELK — source zone <code>prisma-access-browser</code></li>
+      <li><b>Private apps 24h</b> counts PB sessions whose destination zone is not <code>untrust</code> (internal destinations)</li>
+      <li>Grey "idle" = no PB activity in the last hour — not a fault; the Prisma Browser console itself has no API used here</li></ul>`},
   "pavm-hk":{title:"PAVM300-HongKong",role:"Azure Hong Kong · AI agent egress firewall · Prisma RN To-AzureHongKong",html:`
     <h4>Platform</h4><ul>
       <li>PA-VM (Azure) · PAN-OS <code>12.2.4-h3</code> · SN <serial-pavm-hk> · Mgmt <code>10.88.0.4</code> / public <code>203.0.113.25</code></li></ul>
@@ -651,8 +672,8 @@ const DETAILS = {
       <li><b>SWG · Secure Web Gateway</b> — safe, reliable web access for all users with real-time protection powered by Precision AI.</li>
       <li><b>CASB · SaaS Security</b> — deep visibility and control of all applications with SaaS Security Posture Management, inline and API-based controls.</li>
       <li><b>DLP · Enterprise DLP</b> — consistently protects sensitive data across all networks, clouds and users.</li>
-      <li><b>FWaaS · Firewall as a Service</b> — cloud-native network security with real-time threat prevention, application control and Zero Trust policies.</li>
-      <li><b>RBI · Remote Browser Isolation</b> — an isolation channel between users and remote browsers keeps malware and web threats off endpoints.</li>
+      <li><b>PB · Prisma Browser</b> — Palo Alto Networks secure enterprise browser; managed and BYOD/unmanaged devices reach SaaS, web and private apps through the SASE tenant with browser-level data controls (copy/paste/upload/print, watermarking) and session visibility.</li>
+      <li><b>EP · Explicit Proxy</b> — Prisma Access explicit-proxy (PAC/proxy) access for users without a GlobalProtect agent; with Prisma Browser it carries BYOD sessions to private applications in the data centers over the Service Connections.</li>
       <li><b>ADEM · Autonomous Digital Experience Management</b> — end-to-end visibility into user, device, network and application experience.</li></ul>
     <h4>Platform Scale (Palo Alto Networks)</h4><ul>
       <li><b>30.9B</b> threats prevented daily · <b>8.95M</b> never-before-seen threats blocked inline per day · <b>99.999%</b> uptime SLA</li></ul>
@@ -827,12 +848,14 @@ document.querySelectorAll('[data-layer-toggle]').forEach(cb=>cb.addEventListener
 }));
 
 /* ---------------- "ask the agent" quick actions per node ---------------- */
-const NODE_NAME={'pavm-hk':'PAVM300-HongKong',workbuddy:'WorkBuddy (Windows)',aiagent:'AI Agent (XF-Ubuntu)',aigw:'Prisma AIRS AI Gateway',entra:'Microsoft Entra ID',bedrock:'AWS Bedrock','ai-user':'AI agent employee',prisma:'Prisma Access',scvm:'scvm-aws-hk','aws-sg':'scvm-aws-sg',gpgw:'sase-external-gw',aivm:'aivm-alibaba',
+const NODE_NAME={'pavm-hk':'PAVM300-HongKong',byod:'BYOD devices (Prisma Browser)',workbuddy:'WorkBuddy (Windows)',aiagent:'AI Agent (XF-Ubuntu)',aigw:'Prisma AIRS AI Gateway',entra:'Microsoft Entra ID',bedrock:'AWS Bedrock','ai-user':'AI agent employee',prisma:'Prisma Access',scvm:'scvm-aws-hk','aws-sg':'scvm-aws-sg',gpgw:'sase-external-gw',aivm:'aivm-alibaba',
   'dc-hk':'Data Center (HK)','dc-sg':'Data Center (SG)','gp-sh':'GlobalProtect users on sase-external-gw','gp-jp':'GlobalProtect users on aivm-alibaba',
   elk:'ELK',airs:'Prisma AIRS',koi:'KOI'};
 function askActions(id){
   const n=NODE_NAME[id]||id;
   const fw=['scvm','aws-sg','gpgw','aivm','pavm-hk'];
+  if(id==='byod') return ['Show Prisma Browser activity from the Prisma Access SLS logs in ELK for the last 24 hours (source zone prisma-access-browser): users, destinations, applications, and anything going to internal applications.',
+    'Explain how a BYOD device without GlobalProtect reaches a private application in the HK data center through Prisma Browser and the SASE Explicit Proxy.'];
   if(['aiagent','workbuddy','aigw','entra','bedrock','ai-user'].includes(id)) return [
     'Check the AI agent workflow end to end: PAVM300-HongKong health, the IPsec tunnel and BGP of Remote Network To-AzureHongKong, and recent traffic from 10.88.1.9.',
     'Is traffic from the AI agent 10.88.1.9 leaving through Prisma Access Japan? Show the route and sessions on PAVM300-HongKong.'];
@@ -858,7 +881,7 @@ function askActions(id){
 
 /* ---------------- detail panel ---------------- */
 const panel=document.getElementById('panel'), body=document.getElementById('panel-body');
-const ICON={'pavm-hk':'assets/strata-ngfw.png',koi:'assets/cortex-mark.png','ai-user':'assets/prisma-browser.svg','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
+const ICON={'pavm-hk':'assets/strata-ngfw.png',byod:'assets/prisma-browser.svg',koi:'assets/cortex-mark.png','ai-user':'assets/prisma-browser.svg','dc-hk':'assets/aws-cloud-logo-dark.svg','dc-sg':'assets/aws-cloud-logo-dark.svg',workbuddy:'assets/workbuddy-logo.svg',aiagent:'assets/ubuntu-cof.png',bedrock:'assets/aws-bedrock.svg',elk:'assets/elastic-logo-white.svg',aigw:'assets/prisma-airs.png',prisma:'assets/prisma-access.png',scvm:'assets/strata-ngfw.png','aws-sg':'assets/strata-ngfw.png',gpgw:'assets/strata-ngfw.png',aivm:'assets/strata-ngfw.png',airs:'assets/prisma-airs.png'};
 var CURRENT_NODE=null;               // var → window.CURRENT_NODE (topo-live.js reads it for in-place live refresh)
 function openNode(id){
   const d=DETAILS[id]; if(!d)return;
@@ -897,8 +920,8 @@ let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTim
 </script>
 <script src="auth-guard.js?v=1"></script>
 <script src="topo-live.js?v=30"></script>
-<script src="topo-flow.js?v=31"></script>
-<script src="agent-chat.js?v=30"></script>
-<script src="agent-insights.js?v=31"></script>
+<script src="topo-flow.js?v=32"></script>
+<script src="agent-chat.js?v=32"></script>
+<script src="agent-insights.js?v=32"></script>
 </body>
 </html>
