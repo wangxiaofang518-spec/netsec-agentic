@@ -505,7 +505,7 @@
     </div>
     <div class="node cloudy compact" style="left:460px;top:1278px;width:320px;height:74px" data-id="koi" data-layer="sec ai">
       <h3>🧩 KOI <span class="tag" style="background:#7c3aed">Endpoint · AES</span></h3>
-      <div class="kv note">Endpoint security for the AI endpoints</div>
+      <div class="kv note">Endpoint security · Ubuntu + Windows AI endpoints</div>
     </div>
     <div class="node" style="left:820px;top:1020px;width:340px;height:300px" data-id="pavm-hk" data-layer="ai">
       <h3><img class="ico" src="assets/strata-ngfw.png" alt="Strata NGFW">PAVM300-HongKong <span class="tag" style="background:var(--rn)">RN · AI egress</span></h3>
@@ -767,8 +767,12 @@ const DETAILS = {
   koi:{title:"KOI (Supply Chain / Extension Governance)",role:"Endpoint security (AES) for the AI endpoints — Ubuntu web agent and Windows WorkBuddy · SaaS control plane",html:`
     <h4>In the AI agent workflow</h4><ul>
       <li>KOI's endpoint agent runs on <b>XF-Ubuntu</b> (10.88.1.9), the host of the Entra-ID-gated AI agent — it governs the software, packages and extensions on the AI endpoint</li></ul>
-    <ul><li>Manages <b>1668</b> devices</li>
-    <li>Inventories software supply-chain assets: browser extensions, npm, pip, VS Code, etc.</li>
+    <h4>Tenant</h4><ul>
+      <li>KOI tenant <b>lerb</b> (<koi-tenant>.koi.security) — contains only the two AI-agent endpoints</li>
+      <li><b>XF-Ubuntu</b>: Linux script package, run every 3 min by root cron (<code>/etc/cron.d/koi</code> → <code>/opt/Koi/bin/koi-run.sh</code>); no MDM on the host</li>
+      <li><b>win-ai-endpoint</b> (WorkBuddy host): KOI Windows agent</li>
+      <li>Live status: collector polls the KOI API every 2 min — an endpoint counts as reporting when active and seen within 15 min</li></ul>
+    <ul><li>Inventories software supply-chain assets: browser extensions, npm, pip, VS Code, MCP servers, AI coding-agent hooks (Claude Code, Codex, Copilot, Kiro, OpenCode), local models</li>
     <li>API / agent form factor with no inline network path; serves as a visibility and governance layer</li></ul>`}
 };
 </script>

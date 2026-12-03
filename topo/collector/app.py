@@ -667,9 +667,41 @@ def ai_check_endpoints():
         res.update(_es_ai_activity(ip, gw_ips))
         _ai_put(name, res)
 
+# ---- KOI endpoint security (2026-12-03): tenant "lerb" contains only the AI-agent endpoints ----
+KOI_API_BASE   = os.environ.get("KOI_API_BASE", "https://api.prod.koi.security/api/external/v2")
+KOI_AI_HOSTS   = [h.strip() for h in os.environ.get("KOI_AI_HOSTS", "XF-Ubuntu,win-ai-endpoint").split(",") if h.strip()]
+KOI_STALE_MIN  = int(os.environ.get("KOI_STALE_MIN", "15"))     # Ubuntu reports every 3 min (cron)
+KOI_INTERVAL   = int(os.environ.get("KOI_INTERVAL", "120"))
+
+def ai_check_koi():
+    key = os.environ.get("KOI_API_KEY", "").strip()
+    if not key:
+        _ai_put("koi", {"error": "KOI_API_KEY not configured"}); return
+    try:
+        r = requests.get(KOI_API_BASE + "/devices", params={"limit": 100}, timeout=20,
+                         headers={"Authorization": "Bearer " + key})
+        if r.status_code in (401, 403):
+            _ai_put("koi", {"error": "KOI API rejected the key (HTTP %s) — expired or revoked?" % r.status_code}); return
+        r.raise_for_status()
+        devs = r.json().get("devices") or []
+        now = datetime.now(timezone.utc); hosts = {}
+        for d in devs:
+            h = d.get("hostname")
+            if h not in KOI_AI_HOSTS: continue
+            seen = d.get("last_seen")
+            try: age = (now - datetime.fromisoformat(seen.replace("Z", "+00:00"))).total_seconds() / 60
+            except Exception: age = None
+            cur = hosts.get(h)
+            if cur is None or (age is not None and (cur["age"] is None or age < cur["age"])):   # newest record per host
+                hosts[h] = {"status": d.get("status"), "age": age, "os": d.get("os"),
+                            "seen": datetime.fromisoformat(seen.replace("Z", "+00:00")).astimezone(TZ).strftime("%m-%d %H:%M") if seen else None}
+        _ai_put("koi", {"hosts": hosts, "total": len(devs)})
+    except Exception as e:
+        _ai_put("koi", {"error": "KOI API: %s" % str(e)[:90]})
+
 def ai_loop():
     log("ai chain loop started: agent %ds / config %ds / probe %ds" % (AI_FAST_INTERVAL, AI_CFG_INTERVAL, AI_PROBE_INTERVAL))
-    last = {"cfg": 0, "probe": 0}
+    last = {"cfg": 0, "probe": 0, "koi": 0}
     while True:
         t0 = time.time()
         for fn in (ai_check_agent, ai_check_endpoints):
@@ -680,6 +712,10 @@ def ai_loop():
             for fn in (ai_check_entra, ai_check_gateway_config):
                 try: fn()
                 except Exception: log("ai_check error:\n" + traceback.format_exc())
+        if t0 - last["koi"] >= KOI_INTERVAL:
+            last["koi"] = t0
+            try: ai_check_koi()
+            except Exception: log("ai_check_koi error:\n" + traceback.format_exc())
         if t0 - last["probe"] >= AI_PROBE_INTERVAL:
             last["probe"] = t0
             try: ai_probe_inference()
@@ -723,6 +759,19 @@ def merge_ai_chain(nodes, links):
             "note": "Inferred from PAVM300-HongKong sessions and Prisma Access (SLS) traffic logs — no agent on the Windows host"}
         if ew.get("pavm_error") and ew.get("es_error"):
             nodes["workbuddy"]["status"] = "unknown"; nodes["workbuddy"]["error"] = ew["pavm_error"]
+
+    # KOI (endpoint security on the AI endpoints)
+    kc = _ai_get("koi")
+    if kc.get("error"):
+        nodes["koi"] = {"status": "down", "error": kc["error"]}
+    elif kc.get("hosts") is not None:
+        h = kc["hosts"]; ok = [n for n in KOI_AI_HOSTS if (h.get(n) or {}).get("status") == "active" and (h.get(n) or {}).get("age") is not None and h[n]["age"] <= KOI_STALE_MIN]
+        nodes["koi"] = {"status": "up" if len(ok) == len(KOI_AI_HOSTS) else ("warn" if ok else "down"),
+                        "metrics": [["AI endpoints", "%d/%d reporting" % (len(ok), len(KOI_AI_HOSTS))]] +
+                                   [[n, (h.get(n) or {}).get("seen") or "not enrolled"] for n in KOI_AI_HOSTS],
+                        "note": "KOI tenant lerb · endpoint counted as reporting when active and seen within %d min" % KOI_STALE_MIN}
+        missing = [n for n in KOI_AI_HOSTS if n not in ok]
+        if missing: nodes["koi"]["note"] = "not reporting: " + ", ".join(missing) + " · " + nodes["koi"]["note"]
 
     # Entra ID
     if not en:
