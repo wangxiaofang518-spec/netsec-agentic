@@ -24,6 +24,7 @@
     --log:#f472b6;     /* Syslog → ELK (Elastic pink; distinct from all link/state colours on the navy bg) */
     --sec:#a78bfa;     /* AI / Security services */
     --lan:#4b5b78;     /* internal LAN */
+    --pq:#a3e635;      /* post-quantum IPsec DC-to-DC (lime, 2026-12-04) */
     --up:#22c55e;
     --down:#f43f5e;
     --warn:#f59e0b;
@@ -176,7 +177,7 @@
   .cnzone{position:absolute;z-index:0;border:1.8px dashed rgba(203,213,225,.6);border-radius:18px;background:rgba(203,213,225,.025);pointer-events:none}
   .cnzone .ct{position:absolute;left:16px;top:-12px;padding:2px 9px;font-size:11.5px;font-weight:800;letter-spacing:.6px;color:#e2e8f0;background:#0b1220;border:1px solid rgba(203,213,225,.45);border-radius:6px;white-space:nowrap}
   .cnzone .ct span{font-weight:600;letter-spacing:0;color:#94a3b8}
-  .wlabel .xb text{fill:#86efac;font-weight:800;letter-spacing:.5px}.wlabel .xb rect{stroke:rgba(34,197,94,.55)}.wlabel .rp text{fill:#a3b0c4;font-size:11px}.wlabel .xs text{fill:#93c5fd;font-weight:800;letter-spacing:.3px}.wlabel .xs rect{stroke:rgba(59,130,246,.55)}
+  .wlabel .xb text{fill:#86efac;font-weight:800;letter-spacing:.5px}.wlabel .xb rect{stroke:rgba(34,197,94,.55)}.wlabel .rp text{fill:#a3b0c4;font-size:11px}.wlabel .xs text{fill:#93c5fd;font-weight:800;letter-spacing:.3px}.wlabel .xs rect{stroke:rgba(59,130,246,.55)}.wlabel .pqx text{fill:#bef264;font-weight:800;letter-spacing:.3px}.wlabel .pqx rect{stroke:rgba(163,230,53,.6)}
   .wstep circle{fill:#7c3aed;stroke:#c4b5fd;stroke-width:1.5}
   .wstep text{fill:#fff;font-size:13px;font-weight:800}
   #world[data-hide~="lbl"] .wlabel{display:none}
@@ -307,6 +308,7 @@
       <g data-layer="data">
         <line data-link="sc-aws-hk" x1="460" y1="560" x2="637" y2="560" stroke="var(--sc)" stroke-width="3"/>
         <line data-link="sc-aws-sg" x1="460" y1="380" x2="637" y2="380" stroke="var(--sc)" stroke-width="3"/>
+        <line data-link="pq-hk-sg" x1="160" y1="412" x2="160" y2="470" stroke="var(--pq)" stroke-width="3.2"/>
         <line x1="260" y1="240" x2="260" y2="178" stroke="var(--lan)" stroke-width="2.4"/>
         <line data-link="rn-azure-cn" x1="1302" y1="330" x2="1107" y2="330" stroke="var(--rn)" stroke-width="3"/>
         <line data-link="pb-ep" x1="1302" y1="830" x2="1107" y2="830" stroke="var(--sec)" stroke-width="2.6" stroke-dasharray="8 5" marker-end="url(#ar-pb)"/>
@@ -341,6 +343,8 @@
         <g transform="translate(1204,680)" class="xb"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">跨境 IPsec</text></g>
         <g transform="translate(1204,722)" class="rp"><rect x="-56" y="-11" width="112" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">静态路由 · Static</text></g>
         <g transform="translate(330,702)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
+        <g transform="translate(226,441)" class="pqx"><rect x="-50" y="-12" width="100" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">后量子 IPsec</text></g>
+        <g transform="translate(352,441)" class="rp"><rect x="-68" y="-11" width="136" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">eBGP · AS65533⇄65535</text></g>
         <g transform="translate(330,209)"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">e1/2 inside → DC</text></g>
       </g>
       <g class="wlabel" data-layer="gp">
@@ -565,6 +569,7 @@
     <div class="row"><span class="swatch" style="border-color:var(--sc)"></span> Service Connection</div>
     <div class="row"><span class="swatch" style="border-color:var(--rn)"></span> Remote Network / BGP</div>
     <div class="row"><span class="swatch" style="border-color:var(--gp)"></span> GlobalProtect</div>
+    <div class="row"><span class="swatch" style="border-color:var(--pq)"></span> Post-quantum IPsec · DC ⇄ DC</div>
     <div class="row"><span class="swatch" style="border-color:var(--log);border-top-style:dashed"></span> Syslog / Logging</div>
     <div class="row"><span class="swatch" style="border-color:var(--ai2);border-top-style:dashed"></span> Agent-traced path</div>
     <div class="row"><span class="leddot" style="background:#fff;box-shadow:0 0 6px 2px var(--sc)"></span> Moving packets = tunnel up, live traffic (density ∝ firewall throughput)</div>
@@ -700,7 +705,8 @@ const DETAILS = {
   scvm:{title:"scvm-aws (PAVM100-PrismaSC-HK)",role:"AWS Hong Kong · Prisma Access Service Connection termination firewall",html:`
     <h4>Platform</h4><ul>
       <li>PA-VM VM-100 · PAN-OS <code>11.2.16-h3</code> (upgraded 2026-12-04 from 11.1.16-h5) · SN <device-serial></li>
-      <li><b>Post-quantum IPsec to SG</b> (2026-12-04): <code>IPSec-PQ-To-SG</code> / IKE GW <code>IKE-GW-PQ-To-SG</code> · tunnel.30 <code>10.255.30.1/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>203.0.113.31</code> ⇄ <code>192.0.2.11</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.2 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code> · no routing yet</li>
+      <li><b>Post-quantum IPsec to SG</b> (2026-12-04): <code>IPSec-PQ-To-SG</code> / IKE GW <code>IKE-GW-PQ-To-SG</code> · tunnel.30 <code>10.255.30.1/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>203.0.113.31</code> ⇄ <code>192.0.2.11</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.2 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code></li>
+      <li><b>eBGP DCI</b> over tunnel.30: peer-group <code>PG-PQ-DCI</code> · AS65533 ⇄ AS65535 · exchanges DC subnets only (HK 172.172.101/200/201.0/24 ⇄ SG 172.31.2/10.0/24), import tagged <code>no-export</code> so nothing is re-advertised to Prisma · Prisma → DC paths unchanged, DC ⇄ DC now prefers the PQ tunnel (Prisma path stays as backup)</li>
       <li>Mgmt <code>172.172.102.148</code> · Uptime ~250d</li>
       <li>⚠ Watch items: memory pressure, 250 days uptime, device certificate = None</li></ul>
     <h4>Interfaces / Zones</h4><ul>
@@ -717,7 +723,8 @@ const DETAILS = {
   "aws-sg":{title:"scvm-aws-sg (PAVM100-PrismaSC-SG)",role:"AWS Singapore · Prisma Access Service Connection termination firewall (managed)",html:`
     <h4>Platform</h4><ul>
       <li>PA-VM VM-100 · PAN-OS <code>11.2.16-h3</code> (upgraded 2026-12-04 from 11.1.16-h5) · SN <device-serial></li>
-      <li><b>Post-quantum IPsec to HK</b> (2026-12-04): <code>IPSec-PQ-To-HK</code> / IKE GW <code>IKE-GW-PQ-To-HK</code> · tunnel.30 <code>10.255.30.2/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>192.0.2.11</code> ⇄ <code>203.0.113.31</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.1 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code> · no routing yet</li>
+      <li><b>Post-quantum IPsec to HK</b> (2026-12-04): <code>IPSec-PQ-To-HK</code> / IKE GW <code>IKE-GW-PQ-To-HK</code> · tunnel.30 <code>10.255.30.2/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>192.0.2.11</code> ⇄ <code>203.0.113.31</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.1 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code></li>
+      <li><b>eBGP DCI</b> over tunnel.30: peer-group <code>PG-PQ-DCI</code> · AS65533 ⇄ AS65535 · exchanges DC subnets only (HK 172.172.101/200/201.0/24 ⇄ SG 172.31.2/10.0/24), import tagged <code>no-export</code> so nothing is re-advertised to Prisma · Prisma → DC paths unchanged, DC ⇄ DC now prefers the PQ tunnel (Prisma path stays as backup)</li>
       <li>Mgmt <code>172.31.1.220</code> · MCP <code>panos-scvm-aws-sg</code> (203.0.113.23)</li></ul>
     <h4>Interfaces / Zones</h4><ul>
       <li><b>e1/1</b> outside <code>172.31.3.156/24</code></li>
@@ -929,9 +936,9 @@ fit();
 let _rz=null; window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fit,120);});
 </script>
 <script src="auth-guard.js?v=1"></script>
-<script src="topo-live.js?v=33"></script>
-<script src="topo-flow.js?v=32"></script>
+<script src="topo-live.js?v=34"></script>
+<script src="topo-flow.js?v=33"></script>
 <script src="agent-chat.js?v=32"></script>
-<script src="agent-insights.js?v=32"></script>
+<script src="agent-insights.js?v=33"></script>
 </body>
 </html>

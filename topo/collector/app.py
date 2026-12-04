@@ -61,6 +61,10 @@ DEVICES = {
         "key_env": "PANOS_API_KEY_SCVM_AWS",
         "has_gp": False,
         "prisma_links": ["sc-aws-hk"],
+        "prisma_remotes": ["198.51.100.11"],      # SC TO-AWS-HongKong (2026-12-04: a 2nd tunnel exists now)
+        "prisma_bgp_peers": ["10.101.234.1"],
+        # 2026-12-04 post-quantum IPsec + eBGP DCI to scvm-aws-sg (tunnel.30, AS65533 <-> AS65535)
+        "dc_links": {"pq-hk-sg": {"tunnels": ["IPSec-PQ-To-SG"], "peers": ["10.255.30.2"]}},
         "gp_link": None,
         "syslog_link": "syslog-scvm",
         "es_host_match": ["PrismaSC-HK", "PAVM100-PrismaSC-HK", "scvm-aws-hk"],
@@ -70,6 +74,9 @@ DEVICES = {
         "key_env": "PANOS_API_KEY_SCVM_AWS_SG",
         "has_gp": False,
         "prisma_links": ["sc-aws-sg"],
+        "prisma_remotes": ["198.51.100.12"],      # SC TO-AWS-Singapore
+        "prisma_bgp_peers": ["10.101.234.11"],
+        "dc_links": {"pq-hk-sg": {"tunnels": ["IPSec-PQ-To-HK"], "peers": ["10.255.30.1"]}},
         "gp_link": None,
         "syslog_link": "syslog-sg",     # 2026-12-01: verified UDP514 → ELK, ~40k logs/day
         "es_host_match": ["PrismaSC-SG", "PAVM100-PrismaSC-SG", "scvm-aws-sg"],
@@ -262,9 +269,12 @@ def poll_device(nid, cfg):
     # 只认"连当前 SASE"的隧道/BGP 邻居（设备可选配置 prisma_remotes / prisma_bgp_peers）
     remotes = set(cfg.get("prisma_remotes") or [])
     allowed_peers = set(cfg.get("prisma_bgp_peers") or PRISMA_BGP_PEERS)
+    dc_peers = {a for d in (cfg.get("dc_links") or {}).values() for a in d.get("peers", [])}
     if cfg.get("prisma_bgp_peers"):
         for p in peers:
-            if p.get("addr") not in allowed_peers:
+            if p.get("addr") in dc_peers:
+                p["scope"] = "dc"
+            elif p.get("addr") not in allowed_peers:
                 p["scope"] = "other"
     prisma_tunnels = [t for t in tunnels if not remotes or (t.get("remote") or "").split(":")[0] in remotes]
     bgp_to_prisma_up = any(p["state"] == "established" and p.get("addr") in allowed_peers for p in peers)
@@ -278,6 +288,12 @@ def poll_device(nid, cfg):
         elif prisma_up:
             st["bgp"] = "unknown"
         link_updates[lid] = st
+    # 2026-12-04 DC-to-DC links (PQ IPsec + eBGP): tunnel by IPsec SA name, bgp by DC peer address
+    for lid, d in (cfg.get("dc_links") or {}).items():
+        t_up = any(t.get("name") in d.get("tunnels", []) for t in tunnels)
+        b_st = [p["state"] for p in peers if p.get("addr") in d.get("peers", [])]
+        link_updates[lid] = {"tunnel": "up" if t_up else "down",
+                             "bgp": "established" if "established" in b_st else (b_st[0] if b_st else "down")}
     # GP 链路：网关设备且有隧道即认为 GP 服务在线（GP 隧道也出现在 ipsec-sa 或用户在线）
     if cfg.get("gp_link"):
         gp_up = has_tunnel or (node.get("gp_users", 0) or 0) > 0
@@ -1091,6 +1107,13 @@ class Handler(SimpleHTTPRequestHandler):
             return True
         self._send_json(404, {"error": "not found"})
         return True
+    def end_headers(self):
+        # 2026-12-04: browsers heuristically cached index.html (stale cards) -> always revalidate HTML
+        p = (self.path or "").split("?")[0]
+        if p in ("", "/") or p.endswith(".html"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def log_message(self, fmt, *args):
         pass  # 静默访问日志
 

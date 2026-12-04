@@ -21,6 +21,7 @@
     'rn-alibaba': { label: 'Remote Network Alibaba (aivm-alibaba ⇄ Prisma)', node: 'aivm' },
     'sc-aws-hk': { label: 'Service Connection HK (scvm-aws-hk ⇄ Prisma)', node: 'scvm' },
     'sc-aws-sg': { label: 'Service Connection SG (scvm-aws-sg ⇄ Prisma)', node: 'aws-sg' },
+    'pq-hk-sg': { label: 'Post-quantum IPsec + eBGP DCI (scvm-aws-hk ⇄ scvm-aws-sg)', node: 'scvm' },
     'gp-sh': { label: 'GlobalProtect gateway on sase-external-gw', node: 'gpgw' },
     'gp-jp': { label: 'GlobalProtect gateway on aivm-alibaba', node: 'aivm' },
     'syslog-gpgw': { label: 'Syslog sase-external-gw → ELK', node: 'elk' },

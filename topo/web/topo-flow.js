@@ -17,6 +17,7 @@
   var FLOW_LINKS = {
     'sc-aws-hk': 'scvm',
     'sc-aws-sg': 'aws-sg',
+    'pq-hk-sg': 'scvm',      // 2026-12-04 post-quantum IPsec DC-to-DC
     'rn-azure-cn': 'gpgw',
     'rn-alibaba': 'aivm',
     // 2026-12-01 AI agent workflow (Azure HK) — packets show the agent's request path

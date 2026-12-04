@@ -16,7 +16,8 @@
   // 节点 id → 该节点关联的链路 id（用于把链路状态汇总进节点灯）
   var NODE_LINKS = {
     gpgw: ['rn-azure-cn', 'gp-sh', 'syslog-gpgw'],
-    scvm: ['sc-aws-hk', 'syslog-scvm'],
+    scvm: ['sc-aws-hk', 'syslog-scvm', 'pq-hk-sg'],
+    'aws-sg': ['sc-aws-sg', 'syslog-sg', 'pq-hk-sg'],
     aivm: ['rn-alibaba', 'gp-jp'],
     'pavm-hk': ['rn-azure-hk', 'ai-lan'],
     prisma: ['sc-aws-hk', 'sc-aws-sg', 'rn-azure-cn', 'rn-alibaba', 'rn-azure-hk']
