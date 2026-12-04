@@ -700,7 +700,7 @@ const DETAILS = {
   scvm:{title:"scvm-aws (PAVM100-PrismaSC-HK)",role:"AWS Hong Kong · Prisma Access Service Connection termination firewall",html:`
     <h4>Platform</h4><ul>
       <li>PA-VM VM-100 · PAN-OS <code>11.2.16-h3</code> (upgraded 2026-12-04 from 11.1.16-h5) · SN <device-serial></li>
-      <li><b>Post-quantum IPsec to SG</b> (2026-12-04): <code>IPSec-PQ-To-SG</code> / IKE GW <code>IKE-GW-PQ-To-SG</code> · tunnel.30 <code>10.255.30.1/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>18.166.26.205</code> ⇄ <code>192.0.2.11</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.2 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code> · no routing yet</li>
+      <li><b>Post-quantum IPsec to SG</b> (2026-12-04): <code>IPSec-PQ-To-SG</code> / IKE GW <code>IKE-GW-PQ-To-SG</code> · tunnel.30 <code>10.255.30.1/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>203.0.113.31</code> ⇄ <code>192.0.2.11</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.2 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code> · no routing yet</li>
       <li>Mgmt <code>172.172.102.148</code> · Uptime ~250d</li>
       <li>⚠ Watch items: memory pressure, 250 days uptime, device certificate = None</li></ul>
     <h4>Interfaces / Zones</h4><ul>
@@ -717,7 +717,7 @@ const DETAILS = {
   "aws-sg":{title:"scvm-aws-sg (PAVM100-PrismaSC-SG)",role:"AWS Singapore · Prisma Access Service Connection termination firewall (managed)",html:`
     <h4>Platform</h4><ul>
       <li>PA-VM VM-100 · PAN-OS <code>11.2.16-h3</code> (upgraded 2026-12-04 from 11.1.16-h5) · SN <device-serial></li>
-      <li><b>Post-quantum IPsec to HK</b> (2026-12-04): <code>IPSec-PQ-To-HK</code> / IKE GW <code>IKE-GW-PQ-To-HK</code> · tunnel.30 <code>10.255.30.2/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>192.0.2.11</code> ⇄ <code>18.166.26.205</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.1 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code> · no routing yet</li>
+      <li><b>Post-quantum IPsec to HK</b> (2026-12-04): <code>IPSec-PQ-To-HK</code> / IKE GW <code>IKE-GW-PQ-To-HK</code> · tunnel.30 <code>10.255.30.2/30</code> zone <code>pq-vpn</code> · e1/1 EIP <code>192.0.2.11</code> ⇄ <code>203.0.113.31</code> (NAT-T 4500) · IKEv2 only, RFC 9370 hybrid KE: DH20 + Kyber-768 (ML-KEM-768) + HQC-192, RFC 8784 PPK mandatory, AES-256-GCM, IKEv2 fragmentation · tunnel monitor → 10.255.30.1 · rules <code>pq-vpn-to-inside</code> / <code>inside-to-pq-vpn</code> · no routing yet</li>
       <li>Mgmt <code>172.31.1.220</code> · MCP <code>panos-scvm-aws-sg</code> (203.0.113.23)</li></ul>
     <h4>Interfaces / Zones</h4><ul>
       <li><b>e1/1</b> outside <code>172.31.3.156/24</code></li>
