@@ -176,7 +176,7 @@
   .cnzone{position:absolute;z-index:0;border:1.8px dashed rgba(203,213,225,.6);border-radius:18px;background:rgba(203,213,225,.025);pointer-events:none}
   .cnzone .ct{position:absolute;left:16px;top:-12px;padding:2px 9px;font-size:11.5px;font-weight:800;letter-spacing:.6px;color:#e2e8f0;background:#0b1220;border:1px solid rgba(203,213,225,.45);border-radius:6px;white-space:nowrap}
   .cnzone .ct span{font-weight:600;letter-spacing:0;color:#94a3b8}
-  .wlabel .xb text{fill:#86efac;font-weight:800;letter-spacing:.5px}.wlabel .xb rect{stroke:rgba(34,197,94,.55)}.wlabel .rp text{fill:#a3b0c4}
+  .wlabel .xb text{fill:#86efac;font-weight:800;letter-spacing:.5px}.wlabel .xb rect{stroke:rgba(34,197,94,.55)}.wlabel .rp text{fill:#a3b0c4;font-size:11px}.wlabel .xs text{fill:#93c5fd;font-weight:800;letter-spacing:.3px}.wlabel .xs rect{stroke:rgba(59,130,246,.55)}
   .wstep circle{fill:#7c3aed;stroke:#c4b5fd;stroke-width:1.5}
   .wstep text{fill:#fff;font-size:13px;font-weight:800}
   #world[data-hide~="lbl"] .wlabel{display:none}
@@ -331,8 +331,10 @@
 
       <!-- ==== wire labels ==== -->
       <g class="wlabel" data-layer="data">
-        <g transform="translate(548,538)"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65533</text></g>
-        <g transform="translate(527,358)"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">SC · eBGP AS65534</text></g>
+        <g transform="translate(527,538)" class="xs"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Service Connection</text></g>
+        <g transform="translate(516,582)" class="rp"><rect x="-50" y="-11" width="100" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">eBGP · AS65533</text></g>
+        <g transform="translate(527,358)" class="xs"><rect x="-62" y="-12" width="124" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">Service Connection</text></g>
+        <g transform="translate(516,402)" class="rp"><rect x="-50" y="-11" width="100" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">eBGP · AS65535</text></g>
         <g transform="translate(1204,310)" class="xb"><rect x="-56" y="-12" width="112" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">跨境 IPsec</text></g>
         <g transform="translate(1204,352)" class="rp"><rect x="-56" y="-11" width="112" height="22" rx="5"/><text x="0" y="4" text-anchor="middle">eBGP · AS65531</text></g>
         <g transform="translate(1204,810)"><rect x="-64" y="-12" width="128" height="24" rx="5"/><text x="0" y="4" text-anchor="middle">PB · Explicit Proxy</text></g>
