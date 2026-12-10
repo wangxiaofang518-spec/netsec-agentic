@@ -136,6 +136,82 @@ const DISALLOWED_BUILTINS = [
   "WebSearch", "WebFetch", "Agent", "NotebookEdit", "Monitor",
 ];
 
+// ★精简工具清单(2026-12-10，跨境上行慢的应用侧缓解)。实测：服务器→境外上行仅 ~10 KB/s 且丢包 10-20%，
+//   而每轮 LLM 请求都要把【全部工具定义 + 系统提示词 + 历史】整包上传。原来 729 个工具 = 546 KB/轮
+//   （5 台 panos 各 116 个同款工具 ×88 KB），一轮光上传就 60-70 s，问一个问题 3-4 轮就撞 300 s。
+//   ENABLE_TOOL_SEARCH 的 defer_loading 只省 token、不省字节（schema 照样上传），还多一轮 MCPSearch。
+//   → lean 档：每台 panos 只留 49 个(读 37 + 常用写 12)，scm 39、prisma-airs 18，去掉没用的内置工具，
+//     关 tool search（省掉 MCPSearch 那一轮），关 CLI 子代理 warmup（每次查询多传 ~95 KB）。
+//     请求体 623 KB → ~265 KB。依据：audit 42 天实际调用过的工具 + 巡检/审批写操作常用项。
+//   回退：agent.env 加 AGENT_TOOL_PROFILE=full 后 recreate 容器（恢复全量工具 + tool search）。
+//   被删的写工具（NAT/PBF/QoS/解密规则增删、panorama_* 等）仍可用 set_config + commit 完成，走人工审批。
+const TOOL_PROFILE = (process.env.AGENT_TOOL_PROFILE || "lean").toLowerCase();
+const LEAN_TOOLS = TOOL_PROFILE !== "full";
+const UNUSED_BUILTINS = [
+  "Task", "TaskOutput", "TodoWrite", "EnterPlanMode", "ExitPlanMode", "AskUserQuestion",
+  "Skill", "LSP", "KillShell", "ListMcpResourcesTool", "ReadMcpResourceTool",
+];
+const TOOL_DROP = {
+  // 每台 panos-* 都套用（@iflow-mcp/apius-tech-panos-mcp 1.3.15 的工具目录）
+  panos: [
+    "add_decryption_rule", "add_nat_rule", "add_pbf_rule", "add_qos_rule", "add_service_group", "add_tag",
+    "delete_address_group", "delete_config", "delete_decryption_rule", "delete_nat_rule", "delete_pbf_rule",
+    "delete_qos_rule", "delete_service_group", "delete_service_object", "delete_tag", "get_admin_roles",
+    "get_admins", "get_auth_profiles", "get_decryption_profiles", "get_dhcp_leases", "get_dns_proxy",
+    "get_dos_profiles", "get_license_usage", "get_qos_rules", "get_userid_config", "get_userid_groups", "get_vlans",
+    "list_firewalls", "move_decryption_rule", "move_nat_rule", "move_pbf_rule", "move_qos_rule",
+    "panorama_add_device_group_nat_rule", "panorama_add_post_rule", "panorama_add_pre_rule", "panorama_commit",
+    "panorama_delete_device_group_nat_rule", "panorama_delete_post_rule", "panorama_delete_pre_rule",
+    "panorama_get_collector_groups", "panorama_get_commit_status", "panorama_get_device_group_hierarchy",
+    "panorama_get_device_group_nat_rules", "panorama_get_device_groups", "panorama_get_ha_status",
+    "panorama_get_log_collectors", "panorama_get_managed_device_software", "panorama_get_managed_devices",
+    "panorama_get_post_rules", "panorama_get_pre_rules", "panorama_get_push_status",
+    "panorama_get_shared_address_groups", "panorama_get_shared_address_objects",
+    "panorama_get_shared_profile_groups", "panorama_get_shared_security_profiles",
+    "panorama_get_shared_service_groups", "panorama_get_shared_service_objects", "panorama_get_template_stacks",
+    "panorama_get_templates", "panorama_move_device_group_nat_rule", "panorama_move_post_rule",
+    "panorama_move_pre_rule", "panorama_push_to_devices", "set_decryption_rule_disabled", "set_nat_rule_disabled",
+    "set_pbf_rule_disabled", "set_qos_rule_disabled",
+  ],
+  scm: [
+    "create_access_policy", "create_anti_spyware_profile", "create_application", "create_application_group",
+    "create_custom_role", "create_remote_network", "create_service", "create_service_account",
+    "create_service_connection", "create_tag", "delete_access_policy", "delete_address", "delete_address_group",
+    "delete_application", "delete_candidate_config", "delete_remote_network", "delete_security_rule",
+    "delete_service", "delete_service_account", "delete_tag", "get_access_policy", "get_application",
+    "get_service", "get_service_account", "list_access_policies", "list_custom_roles",
+    "list_roles", "list_service_accounts", "load_config_version", "reset_service_account", "update_application",
+    "update_bgp_routing", "update_remote_network", "update_service", "update_service_account",
+  ],
+  "prisma-airs": [
+    "airs_model_security_evaluations_list", "airs_model_security_files_list", "airs_model_security_group_get",
+    "airs_model_security_groups_list", "airs_model_security_labels_add", "airs_model_security_labels_delete",
+    "airs_model_security_pypi_auth", "airs_model_security_rule_get", "airs_model_security_rule_instances_list",
+    "airs_model_security_rules_list", "airs_model_security_scan_create", "airs_model_security_scan_get",
+    "airs_model_security_scans_list", "airs_model_security_violations_list", "airs_redteam_categories_list",
+    "airs_redteam_eula_status", "airs_redteam_registry_credentials", "airs_redteam_scan_abort",
+    "airs_redteam_scan_create", "airs_redteam_target_create", "airs_redteam_target_get", "airs_redteam_target_probe",
+    "airs_runtime_bulk_scan_poll", "airs_runtime_bulk_scan_submit", "airs_topics_apply_to_profile",
+    "airs_topics_evaluate_prompts", "airs_topics_revert_from_profile", "airs_topics_upsert",
+  ],
+};
+const DISALLOWED_TOOLS = [
+  ...DISALLOWED_BUILTINS,
+  ...(LEAN_TOOLS ? [
+    ...UNUSED_BUILTINS,
+    ...Object.keys(mcpServers).flatMap((srv) =>
+      (srv.startsWith("panos-") ? TOOL_DROP.panos : TOOL_DROP[srv] || []).map((t) => `mcp__${srv}__${t}`)),
+  ] : []),
+];
+// lean 档的 CLI 环境：关 tool search（全部保留工具直接可用，少一轮 MCPSearch）；关子代理 warmup
+//   (CLAUDE_CODE_REMOTE=true 时 CLI 跳过 3 个内置子代理的预热请求)；API_TIMEOUT_MS=100s：上行丢包时单个
+//   请求可能卡死 300-400 s（实测），100 s 拿不到响应头就断开重连重试（CLI 自带重试）；正常 265 KB 请求在差时段要 50-90 s，所以别设更短。
+const CLI_ENV = LEAN_TOOLS
+  ? { ENABLE_TOOL_SEARCH: "false", CLAUDE_CODE_REMOTE: "true",
+      API_TIMEOUT_MS: process.env.AGENT_API_TIMEOUT_MS || "100000" }
+  : {};
+console.error(`[startup] tool profile=${TOOL_PROFILE} disallowed=${DISALLOWED_TOOLS.length}`);
+
 // —— 每会话一个消息队列，喂给 SDK 的 streaming-input（支持多轮 resume）——
 const sessions = new Map(); // sessionId -> { sdkSessionId }
 
@@ -242,7 +318,8 @@ async function handleChat(req, res, body) {
   //   两道硬限——① STALL_LIMIT：距上次实质输出(text/tool/thinking token)静默过久 = 卡在
   //   Bedrock 生成里挂起，主动中止；② HARD_LIMIT：单次查询总时长上限，防发散式狂查停不下来。
   //   用 AbortController（SDK 支持的干净取消，不用 q.interrupt()——后者会同步 throw 崩进程，见下）。
-  const STALL_LIMIT = parseInt(process.env.AGENT_STALL_LIMIT_MS || "120000", 10); // 120s 无输出=卡死
+  const STALL_LIMIT = parseInt(process.env.AGENT_STALL_LIMIT_MS || "200000", 10); // 200s 无输出=卡死
+  // 120→200s(2026-12-10)：上传整包期间 SDK 无任何消息；须 > API_TIMEOUT_MS(100s)+一次重试，否则重试还没回来就被掐。
   // 硬上限 220→300s(2026-07-13):实测多次"方向对、就差临门生成"被 220s 掐死(chatgpt/172.172.200.197
   // 都是首轮并发查对了、卡在 Sonnet 单轮生成长尾 88-152s + 结尾生成，累计撞 220)。放宽到 300s 让它把
   // 结论说完;真死循环仍由 STALL_LIMIT(120s 完全静默)兜底，不会退化回无限等。
@@ -288,7 +365,7 @@ async function handleChat(req, res, body) {
         model: pickedModel,
         systemPrompt: SYSTEM_PROMPT + LANG_DIRECTIVE[lang] + NAMING_DIRECTIVE + PATH_DIRECTIVE,
         mcpServers,
-        disallowedTools: DISALLOWED_BUILTINS,
+        disallowedTools: DISALLOWED_TOOLS,
         permissionMode: "bypassPermissions",
         settingSources: [],
         strictMcpConfig: true,
@@ -298,7 +375,7 @@ async function handleChat(req, res, body) {
         abortController, // ★生成看门狗用它中止卡死/超时的 query（干净取消，不崩进程）
         ...(sdkSessionId ? { resume: sdkSessionId } : {}),
         cwd: "/app",
-        env: { ...process.env },
+        env: { ...process.env, ...CLI_ENV },
         stderr: (d) => { const s = String(d).trim(); if (s) console.error("[cc] " + s.slice(0, 300)); },
       },
     });
