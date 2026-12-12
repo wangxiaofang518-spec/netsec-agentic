@@ -101,6 +101,21 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;filter:drop-shadow(0 0 14px rgba(250,88,45,.55))}
   @keyframes shine{to{background-position:200% 0}}
   .hub-sub{font-size:12.5px;font-weight:600;color:#ffd2c2;letter-spacing:.4px;margin-top:5px}
+  /* 2026-12-12: hub = Strata Network Security Platform powered by Precision AI (official Strata mark) — SASE compacted to one row, QSS + NGTS added */
+  .node.hub h3 img.ico.strata{width:40px;height:auto}
+  .hub-plat{font-size:20.5px;font-weight:900;letter-spacing:.2px;white-space:nowrap;background:linear-gradient(100deg,#FFCB06 0%,#fbbf24 35%,#ff7a45 70%,#FFCB06 100%);background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;filter:drop-shadow(0 0 10px rgba(255,203,6,.35))}
+  .hub-sub.pai{color:#ffe9a8;margin-top:4px}
+  .hub-saserow{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;margin:0 0 8px;
+    background:linear-gradient(90deg,rgba(250,88,45,.16),rgba(139,92,246,.16));border:1px solid rgba(250,88,45,.45)}
+  .hub-saserow img{width:22px;height:22px;object-fit:contain}
+  .hub-saserow .hub-sase{font-size:21px;letter-spacing:3px;filter:drop-shadow(0 0 8px rgba(250,88,45,.5))}
+  .hub-saserow .pa{font-size:12px;font-weight:600;color:#ffd2c2;white-space:nowrap}
+  .hub-saserow .zt{margin-left:auto;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+  .hub-saserow .zt b{font-size:14.5px;font-weight:900;color:#fff;text-shadow:0 0 10px rgba(34,211,238,.7)}
+  .hub-saserow .zt span{font-size:10.5px;color:#cfe9f3}
+  .hub-crypto{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+  .cap.cr{border-left-color:#FFCB06}.cap.cr b{color:#fde68a}
   .hub-ztna{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;margin:0 0 10px;
     background:linear-gradient(90deg,rgba(34,211,238,.18),rgba(139,92,246,.2));border:1px solid rgba(34,211,238,.5);box-shadow:inset 0 0 20px rgba(34,211,238,.08)}
   .hub-ztna b{font-size:21px;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 0 12px rgba(34,211,238,.7)}
@@ -390,9 +405,10 @@
     <!-- ===================== NODES ===================== -->
     <!-- HUB: Prisma SASE — the core of the whole architecture -->
     <div class="node hub" style="left:637px;top:305px;width:470px;height:545px" data-id="prisma">
-      <h3><img class="ico" src="assets/prisma-access.png" alt="Prisma Access">
-        <span class="hub-title"><span class="hub-sase">SASE</span><span class="hub-sub">Prisma Access · Secure Access Service Edge</span></span></h3>
-      <div class="hub-ztna"><b>ZTNA 2.0</b><span>Zero Trust Network Access — least-privileged access to every app, no implicit trust, continuous verification</span></div>
+      <h3><img class="ico strata" src="assets/strata-mark.png" alt="Strata">
+        <span class="hub-title"><span class="hub-plat">Strata Network Security Platform</span><span class="hub-sub pai">powered by Precision AI</span></span></h3>
+      <div class="hub-saserow"><img src="assets/prisma-access.png" alt="Prisma Access"><span class="hub-sase">SASE</span><span class="pa">Prisma Access</span>
+        <span class="zt"><b>ZTNA 2.0</b><span>least-privileged access</span></span></div>
       <div class="hub-grid">
         <div class="cap th"><b>ATP</b><span>Advanced Threat Prevention</span></div>
         <div class="cap wb"><b>AURL</b><span>Advanced URL Filtering</span></div>
@@ -406,6 +422,10 @@
         <div class="cap nw"><b>ADEM</b><span>Digital Experience Mgmt</span></div>
         <div class="cap wb"><b>PB</b><span>Prisma Browser</span></div>
         <div class="cap nw"><b>EP</b><span>Explicit Proxy</span></div>
+      </div>
+      <div class="hub-crypto">
+        <div class="cap cr"><b>QSS</b><span>Quantum-safe Security · CBOM</span></div>
+        <div class="cap cr"><b>NGTS</b><span>Next-Gen Trust Security · CLM / PKI</span></div>
       </div>
       <div class="hub-stats">
         <div id="hs-tun"><b>—</b><span>tunnels up · SC — · RN —</span></div>
@@ -673,7 +693,9 @@ const DETAILS = {
       <li>2026-12-01: Claude 3 Haiku / 3.5 Haiku / Sonnet 4 have reached end of life on Bedrock</li>
       <li>Status is only "up" when the end-to-end probe gets a completion back</li></ul>`},
   "ai-user":{title:"Employee",role:"AI agent user · web access through Palo Alto Networks Prisma Browser",html:`<ul><li>Opens the self-built web agent in <b>Prisma Browser</b> (Palo Alto Networks secure enterprise browser) — browser-level controls such as data-loss prevention, copy/paste/upload restrictions and session visibility apply to the AI web session</li><li>Access to the agent is restricted by the Azure NSG allow-list; identity is proven by the Entra ID device-code sign-in (step 2)</li><li>WorkBuddy is a local desktop app and is not reached through the browser</li></ul>`},
-  prisma:{title:"Prisma Access (SASE)",role:"Secure Access Service Edge · the network & security hub of the entire architecture",html:`
+  prisma:{title:"Strata Network Security Platform",role:"powered by Precision AI · Prisma Access (SASE) is the network & security hub of the entire architecture",html:`
+    <h4>Strata Network Security Platform powered by Precision AI</h4><ul>
+      <li>Palo Alto Networks' network security platform: hardware, virtual and cloud NGFWs plus Prisma Access SASE and the cloud-delivered security services, managed from Strata Cloud Manager, with Precision AI behind detection and prevention.</li></ul>
     <h4>Zero Trust Platform — ZTNA 2.0</h4><ul>
       <li><b>ZTNA 2.0</b> — secure, least-privileged access to all applications; eliminates implicit trust and reduces the attack surface without the complexity of traditional VPNs.</li></ul>
     <h4>Cloud-Delivered Security Services</h4><ul>
@@ -689,6 +711,10 @@ const DETAILS = {
       <li><b>PB · Prisma Browser</b> — Palo Alto Networks secure enterprise browser; managed and BYOD/unmanaged devices reach SaaS, web and private apps through the SASE tenant with browser-level data controls (copy/paste/upload/print, watermarking) and session visibility.</li>
       <li><b>EP · Explicit Proxy</b> — Prisma Access explicit-proxy (PAC/proxy) access for users without a GlobalProtect agent; with Prisma Browser it carries BYOD sessions to private applications in the data centers over the Service Connections.</li>
       <li><b>ADEM · Autonomous Digital Experience Management</b> — end-to-end visibility into user, device, network and application experience.</li></ul>
+    <h4>Crypto Agility — QSS · NGTS</h4><ul>
+      <li><b>QSS · Quantum-safe Security</b> — agentless cryptographic discovery from existing NGFW / Prisma Access telemetry: builds a live cryptographic bill of materials (CBOM), scores quantum risk by algorithm, asset criticality and data shelf life, reports against NIST / CNSA 2.0 / DORA, and protects legacy apps with cipher translation while they migrate to post-quantum cryptography.</li>
+      <li><b>NGTS · Next-Generation Trust Security</b> — certificate lifecycle management (discover, issue, renew, deploy across CAs via ACME / EST / SCEP) and SaaS private PKI, integrated with the NGFW / GlobalProtect / decryption certificates; prepares for shorter TLS certificate lifetimes and large-scale re-issuance to post-quantum (ML-DSA) certificates.</li>
+      <li>Shown as platform capabilities; the hub's live counters do not cover QSS / NGTS.</li></ul>
     <h4>Live Tenant Stats (hub card)</h4><ul>
       <li><b>Tunnels up</b> — SC ×2 + RN ×3 IPsec/BGP state as seen by the five NGFWs (this service account is RBAC-denied for the Insights tunnel query, so the firewall side is the source).</li>
       <li><b>Threat events 24h</b> — sum of <code>total_threats</code> over all apps in Prisma Access Insights (<code>applications/application_list</code>, includes informational alerts); <b>blocked</b> = Prisma SLS threat logs in ELK with a block/reset/deny/drop action.</li>
