@@ -23,7 +23,8 @@
             "match": "column*"
           }
         }
-      ]
+      ],
+      "date_detection": false
     }
   },
   "composed_of": [],
