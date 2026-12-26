@@ -46,11 +46,11 @@ DEVICES = {
         "key_env_legacy": "PANOS_API_KEY_GPGW_AZURE",   # 原名 gpgw-azure(2026-11-20 重命名)，旧 env 名仍兼容
         "has_gp": True,
         # gpgw 到当前 SASE 只有 1 条 IPsec：tunnel.10 lab-ipsectunnel-prismaaccess → 198.51.100.10
-        # (= RemoteNetwork-To-AzureChina, BGP 192.168.66.1⇄192.168.255.1)。2026-11-28 两端核实。
+        # (= RemoteNetwork-To-AzureChina, BGP 192.168.66.1⇄192.168.255.6 SPN loopback)。2026-12-25 由 .1 改为 .6（SCM 不再允许 Local IP 落在 infra 网段）。
         # partner-china-sc / partner-global-rn 隧道及其 BGP 属其他环境，不计入本拓扑。
         "prisma_links": ["rn-azure-cn"],
         "prisma_remotes": ["198.51.100.10"],
-        "prisma_bgp_peers": ["192.168.255.1"],
+        "prisma_bgp_peers": ["192.168.255.6"],
         "gp_link": "gp-sh",
         "syslog_link": "syslog-gpgw",
         # ES device_hostname 匹配子串（已实测生效）
@@ -108,7 +108,7 @@ DEVICES = {
 }
 
 # Prisma 侧 BGP 对端地址（从各设备自己的 bgp 表看到的 peer-address 即 Prisma 的地址）
-PRISMA_BGP_PEERS = {"10.101.234.1", "10.101.234.11", "192.168.255.1"}
+PRISMA_BGP_PEERS = {"10.101.234.1", "10.101.234.11", "192.168.255.1", "192.168.255.6"}
 
 _LOCK = threading.Lock()
 

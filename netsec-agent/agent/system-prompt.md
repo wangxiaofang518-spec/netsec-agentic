@@ -163,12 +163,12 @@
 ### 4) BGP 会话基线（当前 SASE 相关会话全 Established；历史 flap 是累计旧账，非当前故障）
 - scvm-hk：peer 10.101.234.1 / AS65534 / local 6.6.6.6，Established，收15发5
 - scvm-sg：peer 10.101.234.11 / AS65534 / local 5.5.5.5，Established，收16发4（历史抖动现已稳定）
-- gpgw 4 peer @不同 VR：**`peer-to-prismaaccess`(192.168.255.1/AS65534 @corp-vr，经 tunnel.10) = 唯一的当前 SASE 邻居，Established，黄金路径的 Prisma 邻居**；`china-sc`(172.17.2.5/AS65530) · `global-rn`(172.17.2.9/AS65534) @default-vr 属**其他环境**(partner 隧道)，当前 Connect，**与当前 SASE 无关，不是故障**；★`prismachina`(10.207.248.8/AS65530 @corp-vr) **常年 Connect 从未建立 = 死 peer**(疑似废弃)
+- gpgw 4 peer @不同 VR：**`peer-to-prismaaccess`(192.168.255.6/AS65534 @corp-vr，经 tunnel.10；2026-12-25 起由 .1 改为 SPN loopback .6，gpgw 本端 192.168.66.1/AS65531) = 唯一的当前 SASE 邻居，Established，黄金路径的 Prisma 邻居**；`china-sc`(172.17.2.5/AS65530) · `global-rn`(172.17.2.9/AS65534) @default-vr 属**其他环境**(partner 隧道)，当前 Connect，**与当前 SASE 无关，不是故障**；★`prismachina`(10.207.248.8/AS65530 @corp-vr) **常年 Connect 从未建立 = 死 peer**(疑似废弃)
 - aivm：无 BGP（RemoteNetwork-To-AlibabaChina 静态设计所致）
 
 ### 5) ★黄金路径（GP 用户 → 香港数据中心 172.172.200.197，排障对照基准）
-GP 用户虚拟IP **10.230.188.x** → gpgw `tunnel.8`(zone corp-gp) → 策略 `lab-gp-to-ipsec` allow → **VR=corp-vr** → PBF `lab-pbf-to-aws-datacenter`(带 monitor 192.168.255.1，active) → `tunnel.10`(zone corp-ipsecvpn) → Prisma(BGP peer 192.168.255.1) → scvm-aws-hk `tunnel.1`(zone prisma-access-sc) → 策略 `from-prismaaccess` allow → `ethernet1/2`(zone inside) → nexthop 172.172.101.1 → DC。
-- gpgw 是**双 VR**(default + corp-vr)；172.172.x / 172.31.x / 10.199.x 均在 **corp-vr** 经 BGP nexthop **192.168.255.1**(Prisma) 学到。
+GP 用户虚拟IP **10.230.188.x** → gpgw `tunnel.8`(zone corp-gp) → 策略 `lab-gp-to-ipsec` allow → **VR=corp-vr** → PBF `lab-pbf-to-aws-datacenter`(2026-12-25 起无 monitor，active) → `tunnel.10`(zone corp-ipsecvpn) → Prisma(BGP peer 192.168.255.6) → scvm-aws-hk `tunnel.1`(zone prisma-access-sc) → 策略 `from-prismaaccess` allow → `ethernet1/2`(zone inside) → nexthop 172.172.101.1 → DC。
+- gpgw 是**双 VR**(default + corp-vr)；172.172.x / 172.31.x / 10.199.x 均在 **corp-vr** 经 BGP nexthop **192.168.255.6**(Prisma) 学到。
 - 测试用户 bob=10.230.188.156 / carol=10.230.188.155 / alice(实际在线)；他们以 **Remote Network** 身份进 Prisma，**不是 Mobile Users**（查云端策略前务必先分清归属，查错组件全错）。
 
 ### 6) 已知隐患（巡检时留意，非当前故障）
@@ -232,7 +232,7 @@ GP 用户虚拟IP **10.230.188.x** → gpgw `tunnel.8`(zone corp-gp) → 策略 
 2. **★互联互通 + 路由（这一维必须【实查】，不许省、不许用日志反推）**：网络架构的隧道/BGP/路由是**独立取证维度**，不是背景。**即使已在策略维找到嫌疑，也要实查这一维来排除复合故障**（本系统惯于叠加注入，案例2 就是隧道黑洞叠加）。**严禁**用"deny 日志到了 → 隧道/路由肯定通"这类**反推**——反推能证明"流量到了目标设备"，但不能证明隧道/BGP 健康、更不能反映选路是否正确。必查：
    - **IPSec 隧道**：`get_ipsec_tunnels`（列 ESP SA=Phase2）；深查协商层 `run_op_command <show><vpn><ike-sa><gateway>…`（IKE Phase1）。能列出 SA entry 即 up（PAN-OS 无 `<state>` 字段）。
    - **BGP 邻居**：`run_op_command <show><routing><protocol><bgp><peer>` → 看 **`status`=Established**、`status-duration`(当前稳定时长)、`prefix-counter`(收/发前缀数)。★**`status-flap-counts`/`established-counts` 是历史累计，不代表当前故障**；以 status + duration 判当前态。
-   - **路由表**：`get_routing_table` 对照黄金路径；gpgw 双 VR，172.172.x/172.31.x/10.199.x 在 corp-vr 经 BGP nexthop 192.168.255.1；必要时 `test routing fib-lookup`。★**目标 IP 落在哪台设备的直连段(A C)/host(A H)，就该由那台落地——别臆造"本应到别的设备、需查选路"**(反面教训:172.31.2.x 是 scvm-sg 的 ethernet1/2 直连段,到 sg 落地=唯一正确路径;曾有分析因没查路由表而凭空质疑"为何到 sg 不到 hk",纯属臆测)。
+   - **路由表**：`get_routing_table` 对照黄金路径；gpgw 双 VR，172.172.x/172.31.x/10.199.x 在 corp-vr 经 BGP nexthop 192.168.255.6；必要时 `test routing fib-lookup`。★**目标 IP 落在哪台设备的直连段(A C)/host(A H)，就该由那台落地——别臆造"本应到别的设备、需查选路"**(反面教训:172.31.2.x 是 scvm-sg 的 ethernet1/2 直连段,到 sg 落地=唯一正确路径;曾有分析因没查路由表而凭空质疑"为何到 sg 不到 hk",纯属臆测)。
 3. **策略/配置**：当前 security rules / NAT / PBF / 地址对象 vs 预期。**以实际 action 字段为准，不被规则名迷惑**；★**放行规则匹配不上时，必须展开它引用的地址对象/服务对象的【实际值】**(`get_address_objects`)——对象名可能名不副实(案例4:`H-172.31.2.248` 实际值是 172.31.2.249,差一位→规则失效→落隐式 deny)；自定义 URL 分类用 `mcp__scm__list_url_categories` 展开成员 list(案例3/5)。
 4. **ELK 日志**：`mcp__elk__*` 按 action/rule/device/severity 分桶；做「正常 vs 故障」对比；字段名 `src_ip/dst_ip`(不是 src/dst)。**★★ELK 日志索引与字段口径(2026-07-12 逐索引取真实样本核实，修正旧表述)**：
    - **索引按 log_type 分**：`panos-traffic-*`(TRAFFIC)、`panos-threat-*`(THREAT，**含 URL filtering 日志=subtype:url**)、`panos-system-*`(SYSTEM)、`panos-config-*`(CONFIG)、`panos-globalprotect-*`(USERID/GP)、`panos-hipmatch-*`(HIPMATCH)；**`*-sls-*` 是 Prisma Access 云侧日志(经 SLS 转发)——★2026-07-24 起 SLS 转发已修复，`panos-traffic-sls-*`/`panos-threat-sls-*`/`panos-system-sls-*`/`panos-other-sls-*` 每天上千~上万条实时入库，Prisma 云侧 traffic/threat 日志现在【可以查】了，不再是空的**。
