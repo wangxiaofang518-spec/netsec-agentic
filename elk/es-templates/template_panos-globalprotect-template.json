@@ -26,6 +26,10 @@
           "ignore_malformed": true,
           "type": "ip"
         },
+        "receive_time": {
+          "format": "yyyy/MM/dd HH:mm:ss||strict_date_optional_time_nanos||yyyy/MM/dd||epoch_millis",
+          "type": "date"
+        },
         "virtual_ip": {
           "ignore_malformed": true,
           "type": "ip"
@@ -63,7 +67,8 @@
         "gateway_name": {
           "type": "keyword"
         }
-      }
+      },
+      "date_detection": false
     }
   },
   "composed_of": [],
